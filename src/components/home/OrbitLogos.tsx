@@ -178,7 +178,7 @@ const OPENING = shot(0, 0, 0, 0.94)
 
 const SHAPES = 6
 const CUTS_PER_SHAPE = [3, 5] as const
-const HOLD_SECONDS = [2, 10] as const
+const HOLD_SECONDS = 5
 const MORPH_SECONDS = 2.4
 
 // Ten camera setups, dealt in random order. Only the whole-object ones can receive a morph.
@@ -211,9 +211,9 @@ function createFilm(view: View) {
     step = gsap.to(view, { ...vars, paused })
   }
 
-  // The camera never stands still during a hold; it drifts at one speed however long the shot lasts.
+  // The camera never stands still during a hold; it drifts slowly.
   const hold = () => {
-    const duration = gsap.utils.random(HOLD_SECONDS[0], HOLD_SECONDS[1])
+    const duration = HOLD_SECONDS
     play({
       yaw: view.yaw + gsap.utils.random([-1, 1]) * 0.055 * duration,
       pitch: view.pitch + gsap.utils.random(-0.02, 0.02) * duration,
