@@ -34,15 +34,16 @@ export function Reveal({
   className?: string
 }) {
   const reduce = useReducedMotion()
-  if (reduce) return <div className={className}>{children}</div>
 
+  // Same element either way: the server cannot know the preference, and swapping it on
+  // hydration would leave the server's opacity: 0 behind.
   return (
     <motion.div
       className={className}
       initial={hidden[variant]}
       whileInView={shown[variant]}
       viewport={{ once: true, margin: "0px 0px -6% 0px" }}
-      transition={{ duration: 0.2, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={reduce ? { duration: 0 } : { duration: 0.2, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
     </motion.div>

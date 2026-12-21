@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
+import gsap from "gsap"
 
 const VERT = `
 attribute vec2 aPos;
@@ -9,13 +10,17 @@ void main() {
 }
 `
 
+// Six brass wire sculptures, each inside a 0.62 sphere so the wide shot always fits the frame.
 const FRAG = `
 precision highp float;
 uniform float uTime;
 uniform vec2 uRes;
-uniform float uA;
-uniform float uB;
-uniform float uMix;
+uniform vec2 uSpin;
+uniform vec3 uShape; // from, to, morph
+uniform vec3 uTurn;  // yaw, pitch, roll
+uniform vec3 uLens;  // zoom, aim x, aim y
+
+const float FOCAL = 1.45;
 
 mat2 rot(float a) {
   float c = cos(a);
@@ -23,188 +28,92 @@ mat2 rot(float a) {
   return mat2(c, -s, s, c);
 }
 
-float sdTorus(vec3 p, vec2 t) {
-  vec2 q = vec2(length(p.xz) - t.x, p.y);
-  return length(q) - t.y;
+float ring(vec3 p, float radius) {
+  return length(vec2(length(p.xz) - radius, p.y)) - 0.008;
 }
 
-float hash(vec3 p) {
-  p = fract(p * 0.1031);
-  p += dot(p, p.yzx + 33.33);
-  return fract((p.x + p.y) * p.z);
+float rings(vec3 p) {
+  // Sway around a composed pose: full turns collapse the rings edge-on.
+  p.yz = rot(0.5) * p.yz;
+  p.xy = rot(0.63 + 0.22 * sin(uTime * 0.31)) * p.xy;
+  float outer = ring(p, 0.62);
+  p.yz = rot(1.63 + 0.3 * sin(uTime * 0.41)) * p.yz;
+  float middle = ring(p, 0.47);
+  p.xy = rot(2.2 + 0.3 * sin(uTime * 0.53)) * p.xy;
+  return min(outer, min(middle, ring(p, 0.32)));
 }
 
-float vnoise(vec3 p) {
-  vec3 i = floor(p);
-  vec3 f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  float n000 = hash(i);
-  float n100 = hash(i + vec3(1.0, 0.0, 0.0));
-  float n010 = hash(i + vec3(0.0, 1.0, 0.0));
-  float n110 = hash(i + vec3(1.0, 1.0, 0.0));
-  float n001 = hash(i + vec3(0.0, 0.0, 1.0));
-  float n101 = hash(i + vec3(1.0, 0.0, 1.0));
-  float n011 = hash(i + vec3(0.0, 1.0, 1.0));
-  float n111 = hash(i + vec3(1.0, 1.0, 1.0));
-  float nx00 = mix(n000, n100, f.x);
-  float nx10 = mix(n010, n110, f.x);
-  float nx01 = mix(n001, n101, f.x);
-  float nx11 = mix(n011, n111, f.x);
-  return mix(mix(nx00, nx10, f.y), mix(nx01, nx11, f.y), f.z);
+float knot(vec3 p) {
+  vec2 q = rot(1.5 * atan(p.y, p.x)) * vec2(length(p.xy) - 0.41, p.z);
+  return (length(vec2(abs(q.x) - 0.16, q.y)) - 0.024) * 0.6;
 }
 
-float shell(float d, float w) {
-  return abs(d) - w;
+float frameBox(vec3 p, float b, float e) {
+  p = abs(p) - b;
+  vec3 q = abs(p + e) - e;
+  vec3 k = vec3(p.x, q.y, q.z);
+  float x = length(max(k, 0.0)) + min(max(k.x, max(k.y, k.z)), 0.0);
+  k = vec3(q.x, p.y, q.z);
+  float y = length(max(k, 0.0)) + min(max(k.x, max(k.y, k.z)), 0.0);
+  k = vec3(q.x, q.y, p.z);
+  float z = length(max(k, 0.0)) + min(max(k.x, max(k.y, k.z)), 0.0);
+  return min(x, min(y, z));
 }
 
-float shape(vec3 p, float id, float t) {
-  p *= 0.72;
-  p.xz = rot(t * 0.18) * p.xz;
-  p.xy = rot(t * 0.07) * p.xy;
-  int k = int(id + 0.5);
+float cubes(vec3 p) {
+  float outer = frameBox(p, 0.345, 0.008);
+  p.xz = rot(uTime * 0.35) * p.xz;
+  p.xy = rot(uTime * 0.24) * p.xy;
+  return min(outer, frameBox(p, 0.185, 0.007));
+}
 
-  if (k == 0) {
-    float a = sdTorus(p, vec2(0.92, 0.018));
-    vec3 b = p;
-    b.yz = rot(1.15 + t * 0.15) * b.yz;
-    float c = sdTorus(b, vec2(0.72, 0.014));
-    vec3 d = p;
-    d.xy = rot(0.7) * d.xy;
-    return min(a, min(c, sdTorus(d, vec2(0.5, 0.012))));
-  }
-  if (k == 1) {
-    float a = atan(p.z, p.x);
-    float r = length(p.xz);
-    vec2 q = vec2(r - 0.62, p.y - sin(3.0 * a) * 0.16);
-    q = rot(2.0 * a) * q;
-    return length(q) - 0.045;
-  }
-  if (k == 2) {
-    float a = atan(p.z, p.x);
-    vec3 q = p;
-    q.xz = rot(a * 0.5) * q.xz;
-    vec2 m = vec2(length(q.xz) - 0.62, q.y);
-    return max(length(m) - 0.05, abs(a) - 2.8);
-  }
-  if (k == 3) {
-    float g = sin(p.x * 5.5) * cos(p.y * 5.5) + sin(p.y * 5.5) * cos(p.z * 5.5) + sin(p.z * 5.5) * cos(p.x * 5.5);
-    return shell(g, 0.08) * 0.18;
-  }
-  if (k == 4) {
-    float a = atan(p.z, p.x);
-    float h = p.y - a * 0.12;
-    vec2 q = vec2(length(p.xz) - 0.15, h);
-    return max(length(q) - 0.03, abs(p.y) - 0.7);
-  }
-  if (k == 5) {
-    float r = length(p.xz);
-    float c = length(vec2(r - 0.55, p.y)) - 0.22;
-    return shell(c, 0.02);
-  }
-  if (k == 6) {
-    float a = sdTorus(p, vec2(0.84, 0.016));
-    vec3 b = p;
-    b.xz = rot(0.9) * b.xz;
-    b.xy = rot(1.2) * b.xy;
-    return min(a, sdTorus(b, vec2(0.84, 0.016)));
-  }
-  if (k == 7) {
-    float a = sdTorus(p, vec2(0.95, 0.012));
-    vec3 b = p * 1.15;
-    b.yz = rot(2.1) * b.yz;
-    return min(a, sdTorus(b, vec2(0.62, 0.02)));
-  }
-  if (k == 8) {
-    float a = sdTorus(p, vec2(0.58, 0.02));
-    vec3 b = p;
-    b.xy = rot(1.5708) * b.xy;
-    float c = sdTorus(b, vec2(0.58, 0.02));
-    vec3 d = p;
-    d.yz = rot(1.5708) * d.yz;
-    return min(a, min(c, sdTorus(d, vec2(0.58, 0.02))));
-  }
-  if (k == 9) {
-    float a = atan(p.z, p.x);
-    vec2 q = vec2(length(p.xz) - 0.6, p.y);
-    q.y -= sin(2.0 * a) * cos(3.0 * a) * 0.18;
-    return length(q) - 0.04;
-  }
-  if (k == 10) {
-    float a = atan(p.z, p.x);
-    vec3 q = vec3(length(p.xz) - 0.55, p.y, 0.0);
-    q.xy = rot(a) * q.xy;
-    return length(vec2(q.x, q.y - sin(a * 2.0) * 0.12)) - 0.035;
-  }
-  if (k == 11) {
-    float r = length(p.xz);
-    return shell(r - sqrt(0.18 + p.y * p.y), 0.02);
-  }
-  if (k == 12) {
-    vec3 q = p;
-    q.x -= 0.2;
-    float a = sdTorus(q, vec2(0.48, 0.16));
-    return shell(a, 0.025);
-  }
-  if (k == 13) {
-    float a = sdTorus(p, vec2(0.88, 0.015));
-    vec3 b = p;
-    b.xy = rot(t * 0.4) * b.xy;
-    float c = sdTorus(b, vec2(0.62, 0.02));
-    vec3 d = p;
-    d.yz = rot(t * 0.25 + 1.0) * d.yz;
-    return min(a, min(c, sdTorus(d, vec2(0.4, 0.012))));
-  }
-  if (k == 14) {
-    float u = p.x;
-    float v = p.z;
-    float x = u - u * u * u / 3.0 + u * v * v;
-    float y = v - v * v * v / 3.0 + v * u * u;
-    vec2 q = vec2(p.x - x * 0.35, p.y);
-    return length(q) - 0.05 + abs(p.z) * 0.15;
-  }
-  if (k == 15) {
-    float a = sdTorus(p + vec3(0.15, 0.0, 0.0), vec2(0.55, 0.016));
-    vec3 b = p;
-    b.xy = rot(1.05) * b.xy;
-    float c = sdTorus(b, vec2(0.7, 0.014));
-    vec3 d = p;
-    d.yz = rot(2.2) * d.yz;
-    return min(a, min(c, sdTorus(d, vec2(0.78, 0.012))));
-  }
-  if (k == 16) {
-    float a = sdTorus(p, vec2(0.5, 0.02));
-    vec3 b = p + vec3(0.28, 0.0, 0.0);
-    b.xy = rot(1.2) * b.xy;
-    return min(a, sdTorus(b, vec2(0.42, 0.02)));
-  }
-  if (k == 17) {
-    float a = atan(p.z, p.x);
-    float coils = 4.0;
-    float y = clamp(p.y, -0.7, 0.7);
-    float ang = y * coils;
-    vec2 radial = vec2(cos(ang), sin(ang)) * 0.42;
-    vec2 xz = p.xz - radial;
-    float dy = p.y - y;
-    return length(vec3(xz, dy)) - 0.045;
-  }
-  if (k == 18) {
-    float r = length(p.xz);
-    float ast = pow(pow(abs(p.x), 0.666) + pow(abs(p.z), 0.666), 1.5);
-    return shell(r - ast * 0.35, 0.03) + abs(p.y) * 0.35;
-  }
-  vec3 z = p;
-  for (int i = 0; i < 6; i++) {
-    z = vec3(z.x * z.x - z.y * z.y - z.z * z.z, 2.0 * z.x * z.y, 2.0 * z.x * z.z) + vec3(-0.15, 0.65, 0.0);
-  }
-  return length(z) * pow(2.0, -6.0) - 0.02;
+float globe(vec3 p) {
+  p.yz = rot(0.4) * p.yz;
+  float r = length(p.xz);
+  float a = clamp(floor(atan(p.y, r) / 0.4 + 0.5), -3.0, 3.0) * 0.4;
+  float lines = length(vec2(r - cos(a) * 0.58, p.y - sin(a) * 0.58)) - 0.009;
+  return min(lines, length(p) - 0.15) * 0.9;
+}
+
+float coil(vec3 p) {
+  float pitch = 0.2;
+  float turn = atan(p.z, p.x) / 6.28318;
+  float y = p.y - pitch * (turn + clamp(floor(p.y / pitch - turn + 0.5), -2.0, 2.0));
+  return (length(vec2(length(p.xz) - 0.31, y)) - 0.02) * 0.85;
+}
+
+float link(vec3 p) {
+  return length(vec2(length(vec2(p.x, max(abs(p.y) - 0.24, 0.0))) - 0.27, p.z)) - 0.02;
+}
+
+float links(vec3 p) {
+  return min(link(p), min(link(p.yzx), link(p.zxy)));
+}
+
+float shape(vec3 p, float id) {
+  if (id < 0.5) return rings(p);
+  if (id < 1.5) return knot(p);
+  if (id < 2.5) return cubes(p);
+  if (id < 3.5) return globe(p);
+  if (id < 4.5) return coil(p);
+  return links(p);
 }
 
 float scene(vec3 p) {
-  return mix(shape(p, uA, uTime), shape(p, uB, uTime), uMix);
+  p.xz = rot(-uSpin.x) * p.xz;
+  p.yz = rot(uSpin.y) * p.yz;
+  p.xy = rot(uTurn.z) * p.xy;
+  p.yz = rot(uTurn.y) * p.yz;
+  p.xz = rot(uTurn.x) * p.xz;
+  if (uShape.z <= 0.0) return shape(p, uShape.x);
+  // Halfway wires share no surface, so the metal swells molten and draws out into the next form.
+  float melt = sin(uShape.z * 3.14159);
+  p.xz = rot(melt * p.y * 1.6) * p.xz;
+  return (mix(shape(p, uShape.x), shape(p, uShape.y), uShape.z) - 0.085 * melt) * (1.0 - 0.35 * melt);
 }
 
 vec3 normalAt(vec3 p) {
-  vec2 e = vec2(0.002, 0.0);
+  vec2 e = vec2(0.001, 0.0);
   return normalize(vec3(
     scene(p + e.xyy) - scene(p - e.xyy),
     scene(p + e.yxy) - scene(p - e.yxy),
@@ -213,57 +122,146 @@ vec3 normalAt(vec3 p) {
 }
 
 void main() {
-  vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
-  vec3 ro = vec3(0.0, 0.04, 2.05);
-  vec3 rd = normalize(vec3(uv, -1.45));
+  float size = min(uRes.x, uRes.y) * uLens.x;
+  vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / size + uLens.yz;
+  vec3 ro = vec3(0.0, 0.0, 2.05);
+  vec3 rd = normalize(vec3(uv, -FOCAL));
+
+  // Track the closest approach in pixels so ring edges are antialiased.
   float dist = 0.0;
-  float hit = 0.0;
-  for (int i = 0; i < 64; i++) {
+  float nearest = 1e3;
+  float at = 0.0;
+  for (int i = 0; i < 110; i++) {
     float d = scene(ro + rd * dist);
-    if (d < 0.0015) {
-      hit = 1.0;
-      break;
+    float px = d * size * FOCAL / max(dist, 0.001);
+    if (px < nearest) {
+      nearest = px;
+      at = dist;
     }
+    if (px < 0.05 || dist > 3.0) break;
     dist += d;
-    if (dist > 5.0) break;
   }
-  if (hit < 0.5) {
+  float alpha = 1.0 - smoothstep(0.05, 1.0, nearest);
+  // Close-ups run past the frame; let them fall into the dark instead of being cropped.
+  vec2 rim = abs(gl_FragCoord.xy / uRes - 0.5);
+  float melt = sin(uShape.z * 3.14159);
+  alpha *= 1.0 - smoothstep(0.3, 0.5, max(rim.x, rim.y)) * max(melt, smoothstep(1.1, 1.5, uLens.x));
+  // A morph half-fades like a dissolve while the camera travels.
+  alpha *= 1.0 - 0.45 * melt;
+  if (alpha <= 0.0) {
     gl_FragColor = vec4(0.0);
     return;
   }
-  vec3 p = ro + rd * dist;
-  vec3 n = normalAt(p);
-  vec3 light = normalize(vec3(-0.4, 0.65, 0.55));
-  float diff = 0.3 + 0.7 * clamp(dot(n, light), 0.0, 1.0);
-  vec3 halfv = normalize(light - rd);
-  float spec = pow(clamp(dot(n, halfv), 0.0, 1.0), 42.0);
-  float fres = pow(1.0 - clamp(dot(n, -rd), 0.0, 1.0), 2.0);
-  vec3 brass = vec3(0.77, 0.64, 0.42);
-  vec3 rgb = brass * diff + vec3(1.0, 0.94, 0.82) * spec * 0.45 + brass * fres * 0.28;
 
-  float smoke = 0.0;
-  vec3 q = p - n * 0.02;
-  for (int i = 0; i < 10; i++) {
-    q += rd * 0.045;
-    float d = scene(q);
-    if (d > 0.08) break;
-    float inside = clamp(0.08 - abs(d), 0.0, 0.08) * 12.0;
-    float nse = vnoise(q * 2.4 + vec3(0.0, uTime * 0.16, 0.2));
-    smoke += inside * nse * 0.05;
-  }
-  rgb = mix(rgb, vec3(0.9, 0.84, 0.72), clamp(smoke, 0.0, 0.65));
-  float alpha = clamp(0.78 + fres * 0.16, 0.0, 0.94);
-  alpha *= mix(1.0, 0.28, clamp(smoke * 1.6, 0.0, 1.0));
-  float fog = smoothstep(1.15, 3.1, dist);
-  rgb = mix(rgb, vec3(0.86, 0.8, 0.7), fog * 0.45);
-  alpha = mix(alpha, 0.08, fog);
+  vec3 n = normalAt(ro + rd * at);
+  vec3 light = normalize(vec3(-0.4, 0.65, 0.55));
+  float diff = 0.35 + 0.65 * max(dot(n, light), 0.0);
+  float spec = pow(max(dot(n, normalize(light - rd)), 0.0), 42.0);
+  vec3 rgb = vec3(0.77, 0.64, 0.42) * diff + vec3(1.0, 0.94, 0.82) * spec * 0.45;
   gl_FragColor = vec4(rgb, alpha);
 }
 `
 
-const PERIOD = 5
-const FADE = 0.8
-const COUNT = 20
+type Shot = { yaw: number; pitch: number; roll: number; zoom: number; x: number; y: number }
+
+const shot = (yaw: number, pitch: number, roll: number, zoom: number, x = 0, y = 0): Shot => ({
+  yaw,
+  pitch,
+  roll,
+  zoom,
+  x,
+  y,
+})
+
+// Also the still pose when nothing animates.
+const OPENING = shot(0, 0, 0, 0.94)
+
+const SHAPES = 6
+const CUTS_PER_SHAPE = [3, 5] as const
+const HOLD_SECONDS = [2, 10] as const
+const MORPH_SECONDS = 2.4
+
+// Ten camera setups, dealt in random order. Only the whole-object ones can receive a morph.
+const WIDE = [
+  shot(0.35, 0.35, 0, 0.9),
+  shot(-0.6, 0.5, 0.2, 0.88),
+  shot(0.8, -0.55, 0.1, 0.9),
+  shot(0.2, 0.95, -0.35, 0.86),
+]
+const CLOSE = [
+  shot(0.5, 0.3, 0.2, 2.2, 0.18, 0.12),
+  shot(0.9, -0.5, 0, 2.1, -0.2, 0.1),
+  shot(-0.4, 0.8, 0.5, 1.9, 0.14, -0.14),
+  shot(1.1, 0.6, 0.1, 2.4, -0.08, -0.14),
+  shot(-0.9, -0.3, -0.4, 1.5, 0.08, 0.06),
+  shot(0.1, 1.1, 0.8, 1.6, -0.06, 0.08),
+]
+
+type View = Shot & { from: number; to: number; morph: number }
+
+/** An endless edit: hard cuts between held shots, then one unbroken camera move while the shape melts. */
+function createFilm(view: View) {
+  let step: gsap.core.Tween | undefined
+  let paused = true
+  let cuts = 0
+  let deck: Shot[] = []
+  let current: Shot = OPENING
+
+  const play = (vars: gsap.TweenVars) => {
+    step = gsap.to(view, { ...vars, paused })
+  }
+
+  // The camera never stands still during a hold; it drifts at one speed however long the shot lasts.
+  const hold = () => {
+    const duration = gsap.utils.random(HOLD_SECONDS[0], HOLD_SECONDS[1])
+    play({
+      yaw: view.yaw + gsap.utils.random([-1, 1]) * 0.055 * duration,
+      pitch: view.pitch + gsap.utils.random(-0.02, 0.02) * duration,
+      zoom: view.zoom * (1 + 0.012 * duration),
+      duration,
+      ease: "none",
+      onComplete: () => (cuts > 0 ? cut() : morph()),
+    })
+  }
+
+  const cut = () => {
+    cuts--
+    if (!deck.length) deck = gsap.utils.shuffle([...WIDE, ...CLOSE])
+    // Reshuffling can deal the setup already on screen; send it to the back.
+    if (deck[0] === current) deck.push(deck.shift()!)
+    current = deck.shift()!
+    Object.assign(view, current)
+    hold()
+  }
+
+  const morph = () => {
+    current = gsap.utils.random(WIDE.filter((setup) => setup !== current))
+    play({
+      ...current,
+      morph: 1,
+      duration: MORPH_SECONDS,
+      ease: "power2.inOut",
+      onComplete: () => {
+        view.from = view.to
+        view.to = (view.to + 1) % SHAPES
+        view.morph = 0
+        cuts = gsap.utils.random(CUTS_PER_SHAPE[0], CUTS_PER_SHAPE[1], 1)
+        hold()
+      },
+    })
+  }
+
+  cuts = CUTS_PER_SHAPE[0]
+  hold()
+
+  return {
+    pause: (value: boolean) => {
+      paused = value
+      step?.paused(value)
+    },
+    kill: () => step?.kill(),
+  }
+}
 
 export function OrbitLogos() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -276,24 +274,17 @@ export function OrbitLogos() {
 
     const vs = gl.createShader(gl.VERTEX_SHADER)
     const fs = gl.createShader(gl.FRAGMENT_SHADER)
-    if (!vs || !fs) return
+    const program = gl.createProgram()
+    if (!vs || !fs || !program) return
     gl.shaderSource(vs, VERT)
     gl.shaderSource(fs, FRAG)
     gl.compileShader(vs)
     gl.compileShader(fs)
-    if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)) {
-      console.error(gl.getShaderInfoLog(fs))
-      gl.deleteShader(vs)
-      gl.deleteShader(fs)
-      return
-    }
-    const program = gl.createProgram()
-    if (!program) return
     gl.attachShader(program, vs)
     gl.attachShader(program, fs)
     gl.linkProgram(program)
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      console.error(gl.getProgramInfoLog(program))
+      console.error(gl.getShaderInfoLog(fs) || gl.getProgramInfoLog(program))
       return
     }
     gl.useProgram(program)
@@ -307,44 +298,119 @@ export function OrbitLogos() {
 
     const uTime = gl.getUniformLocation(program, "uTime")
     const uRes = gl.getUniformLocation(program, "uRes")
-    const uA = gl.getUniformLocation(program, "uA")
-    const uB = gl.getUniformLocation(program, "uB")
-    const uMix = gl.getUniformLocation(program, "uMix")
-    gl.enable(gl.BLEND)
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
-
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    let frame = 0
+    const uSpin = gl.getUniformLocation(program, "uSpin")
+    const uShape = gl.getUniformLocation(program, "uShape")
+    const uTurn = gl.getUniformLocation(program, "uTurn")
+    const uLens = gl.getUniformLocation(program, "uLens")
+    const spin = { x: 0, y: 0 }
+    const view: View = { ...OPENING, from: 0, to: 1, morph: 0 }
+    const film = createFilm(view)
+    let visible = false
+    let held = false
+    const roll = () => film.pause(reduced || held || !visible)
+    // Software rendering cannot loop this shader without stalling the page, so it gets the still pose.
+    const hardware = document.createElement("canvas").getContext("webgl", { failIfMajorPerformanceCaveat: true })
+    const reduced = !hardware || window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    hardware?.getExtension("WEBGL_lose_context")?.loseContext()
     const start = performance.now()
+    let frame = 0
 
-    const draw = (now: number) => {
-      const rect = canvas.getBoundingClientRect()
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      const w = Math.max(1, Math.floor(rect.width * dpr))
-      const h = Math.max(1, Math.floor(rect.height * dpr))
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w
-        canvas.height = h
-      }
-      gl.viewport(0, 0, canvas.width, canvas.height)
-      gl.clearColor(0, 0, 0, 0)
-      gl.clear(gl.COLOR_BUFFER_BIT)
-      const elapsed = reduced ? 0.4 : (now - start) / 1000
-      const index = Math.floor(elapsed / PERIOD) % COUNT
-      const into = elapsed % PERIOD
-      const mix = into > PERIOD - FADE ? (into - (PERIOD - FADE)) / FADE : 0
-      gl.uniform1f(uTime, elapsed)
+    const draw = () => {
+      gl.uniform1f(uTime, reduced ? 0 : (performance.now() - start) / 1000)
       gl.uniform2f(uRes, canvas.width, canvas.height)
-      gl.uniform1f(uA, index)
-      gl.uniform1f(uB, (index + 1) % COUNT)
-      gl.uniform1f(uMix, mix)
+      gl.uniform2f(uSpin, spin.x, spin.y)
+      gl.uniform3f(uShape, view.from, view.to, view.morph)
+      gl.uniform3f(uTurn, view.yaw, view.pitch, view.roll)
+      gl.uniform3f(uLens, view.zoom, view.x, view.y)
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
-      if (!reduced) frame = requestAnimationFrame(draw)
     }
-    frame = requestAnimationFrame(draw)
+    const loop = () => {
+      draw()
+      frame = requestAnimationFrame(loop)
+    }
+
+    const resize = new ResizeObserver(() => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      canvas.width = Math.max(1, Math.floor(canvas.clientWidth * dpr))
+      canvas.height = Math.max(1, Math.floor(canvas.clientHeight * dpr))
+      gl.viewport(0, 0, canvas.width, canvas.height)
+      draw()
+    })
+    resize.observe(canvas)
+
+    // Only animate while the panel is on screen.
+    const visibility = new IntersectionObserver((entries) => {
+      cancelAnimationFrame(frame)
+      visible = entries[entries.length - 1].isIntersecting
+      roll()
+      if (!reduced && visible) frame = requestAnimationFrame(loop)
+    })
+    visibility.observe(canvas)
+
+    // Grab to turn, throw to spin. The film holds its shot meanwhile, and a throw always lands on a
+    // full turn, back in the pose the shot was cut on.
+    let grab: { x: number; y: number; at: number; vx: number; vy: number } | null = null
+    const onDown = (e: PointerEvent) => {
+      if (e.button !== 0) return
+      gsap.killTweensOf(spin)
+      canvas.setPointerCapture(e.pointerId)
+      grab = { x: e.clientX, y: e.clientY, at: e.timeStamp, vx: 0, vy: 0 }
+      held = true
+      roll()
+    }
+    const onMove = (e: PointerEvent) => {
+      if (!grab) return
+      const dx = (e.clientX - grab.x) * 0.009
+      const dy = (e.clientY - grab.y) * 0.009
+      const dt = Math.max(e.timeStamp - grab.at, 1) / 1000
+      spin.x += dx
+      spin.y += dy
+      grab = {
+        x: e.clientX,
+        y: e.clientY,
+        at: e.timeStamp,
+        vx: gsap.utils.interpolate(grab.vx, dx / dt, 0.4),
+        vy: gsap.utils.interpolate(grab.vy, dy / dt, 0.4),
+      }
+      if (reduced) draw()
+    }
+    const onUp = (e: PointerEvent) => {
+      if (!grab) return
+      // A pause before letting go means place, not throw.
+      const carry = e.timeStamp - grab.at < 80 ? 0.5 : 0
+      const land = (angle: number, speed: number) =>
+        gsap.utils.snap(Math.PI * 2, angle + gsap.utils.clamp(-24, 24, speed) * carry)
+      const x = land(spin.x, grab.vx)
+      const y = land(spin.y, grab.vy)
+      const travel = Math.hypot(x - spin.x, y - spin.y)
+      grab = null
+      if (reduced) return
+      gsap.to(spin, {
+        x,
+        y,
+        duration: gsap.utils.clamp(0.9, 3, 0.8 + travel * 0.2),
+        ease: "power3.out",
+        onComplete: () => {
+          held = false
+          roll()
+        },
+      })
+    }
+    canvas.addEventListener("pointerdown", onDown)
+    canvas.addEventListener("pointermove", onMove)
+    canvas.addEventListener("pointerup", onUp)
+    canvas.addEventListener("pointercancel", onUp)
 
     return () => {
       cancelAnimationFrame(frame)
+      gsap.killTweensOf(spin)
+      film.kill()
+      canvas.removeEventListener("pointerdown", onDown)
+      canvas.removeEventListener("pointermove", onMove)
+      canvas.removeEventListener("pointerup", onUp)
+      canvas.removeEventListener("pointercancel", onUp)
+      resize.disconnect()
+      visibility.disconnect()
       gl.deleteProgram(program)
       gl.deleteShader(vs)
       gl.deleteShader(fs)
@@ -352,5 +418,13 @@ export function OrbitLogos() {
     }
   }, [])
 
-  return <canvas ref={canvasRef} className="h-full w-full" aria-hidden />
+  return (
+    <canvas
+      ref={canvasRef}
+      data-orbit
+      data-grab
+      className="absolute inset-0 h-full w-full cursor-grab touch-pan-y active:cursor-grabbing"
+      aria-hidden
+    />
+  )
 }

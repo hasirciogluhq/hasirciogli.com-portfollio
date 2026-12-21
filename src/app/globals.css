@@ -769,6 +769,16 @@
     padding: 0;
   }
 
+  /* Brass field running: cells turn clear and draw the hairlines themselves. */
+  [data-brass-field] .home-lead-grid {
+    background: transparent;
+  }
+
+  [data-brass-field] :is(.home-lead-grid > *, .home-grid-cell, .home-grid-footer) {
+    background: transparent;
+    box-shadow: 0 0 0 1px var(--border-subtle-00);
+  }
+
   .home-grid-hero,
   .home-grid-process,
   .home-grid-posts,

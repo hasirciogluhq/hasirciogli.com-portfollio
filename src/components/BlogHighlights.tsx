@@ -6,9 +6,7 @@ import { sendGAEvent } from "@next/third-parties/google"
 import { HomeSection } from "@/components/home/HomeSection"
 import { Reveal } from "@/components/motion/Reveal"
 import { revealDelay } from "@/components/motion/reveal-delay"
-
-import { useState } from "react"
-
+import { useSwipePages } from "@/components/motion/useSwipePages"
 
 const pages = [
   [
@@ -87,7 +85,7 @@ const cols =
   "grid grid-cols-[minmax(0,1fr)_auto_1.25rem] items-center gap-x-4 md:grid-cols-[minmax(0,1.6fr)_7.5rem_4.5rem_minmax(8rem,0.7fr)_1.25rem]"
 
 export const BlogHighlights = () => {
-  const [page, setPage] = useState(0)
+  const { ref, page, go, bind } = useSwipePages<HTMLUListElement>(pages.length)
   const posts = pages[page]
   return (
     <HomeSection embedded card={false} measure={false} id="writing" sectionClassName="home-grid-posts">
@@ -117,7 +115,8 @@ export const BlogHighlights = () => {
           <span className="hidden md:inline">Author</span>
           <span className="sr-only">Open</span>
         </div>
-        <ul>
+        <div className="touch-pan-y overflow-x-clip" {...bind}>
+        <ul ref={ref}>
           {posts.map((post, index) => (
             <li key={post.id} className="border-t border-[var(--border-color)]">
               <Reveal variant="rise" delay={revealDelay(index)}>
@@ -165,6 +164,7 @@ export const BlogHighlights = () => {
             </li>
           ))}
         </ul>
+        </div>
         <div className="mt-4 flex items-center justify-center gap-1">
           {pages.map((_, index) => {
             const on = page === index
@@ -174,7 +174,7 @@ export const BlogHighlights = () => {
                 type="button"
                 aria-label={`Writing page ${index + 1}`}
                 aria-current={on ? "true" : undefined}
-                onClick={() => setPage(index)}
+                onClick={() => go(index)}
                 className={`px-3 py-2 text-[13px] tabular-nums leading-none ${on ? "font-semibold text-foreground" : "font-normal text-[var(--text-secondary)]"
                   }`}
                 style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}

@@ -56,7 +56,7 @@ export const HeroSection = () => {
             </Link>
           </div>
         </Reveal>
-        <Reveal variant="fade" delay={0.06} className="relative mx-auto h-[340px] w-full min-w-0 flex-1 overflow-visible md:mx-0 md:h-[420px]">
+        <Reveal variant="fade" delay={0.06} className="relative h-[220px] w-full min-w-0 md:h-[420px] md:flex-1">
           <OrbitLogos />
         </Reveal>
       </div>
