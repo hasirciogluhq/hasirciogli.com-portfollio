@@ -1,0 +1,249 @@
+---
+title: "Ödeme Geçidi Nasıl Kuruldu: Teknik Derinlemesine Bir Bakış"
+excerpt: "Günde binlerce işlemi güvenle ve ölçeklenebilir biçimde işleyen bir ödeme sistemini nasıl kurduk? Mimari, güvenlik ve edindiğimiz dersler."
+seoTitle: "Ödeme Geçidi Mimarisi: Idempotency, Webhook ve Mutabakat"
+seoDescription: "Günde on binlerce işlemi işleyen bir ödeme geçidini nasıl kurduğumuz: idempotency, durum makinesi, webhook güvenliği, mutabakat, önbellekleme ve dersler."
+coverImage: "/payment-gateway-1.jpg"
+publishedAt: "2025-01-05"
+tags:
+  - product
+  - infrastructure
+  - technology
+featured: false
+status: published
+---
+
+Ödeme sistemleri kritik altyapıdır. Tek bir hata milyonlara mal olabilir. İşte [hsrcpay.com](https://hsrcpay.com)'u işlemleri güvenli ve büyük ölçekte işleyebilecek şekilde nasıl inşa ettiğimiz.
+
+## Zorluk
+
+Şunları yapan bir ödeme geçidi inşa etmek:
+- Günde 10K+ işlem işlemek
+- Birden fazla ödeme sağlayıcısını desteklemek
+- 99.99% uptime (çalışma süresi) korumak
+- PCI-DSS standartlarına uymak
+- Anlık mutabakat sağlamak
+
+## Mimariye Genel Bakış
+
+### Üst Düzey Tasarım
+
+```
+Client → API Gateway → Payment Service → Provider (Stripe/PayPal)
+                    ↓
+              Database (PostgreSQL)
+                    ↓
+              Message Queue (RabbitMQ)
+                    ↓
+        Background Workers (Reconciliation)
+```
+
+## Temel Teknik Kararlar
+
+### 1. Idempotency Keys
+
+**Sorun**: Ağ hataları yinelenen tahsilatlara yol açabilir.
+
+**Çözüm**: Her işlem benzersiz bir idempotency key alır.
+
+```typescript
+interface PaymentRequest {
+  idempotencyKey: string; // UUID
+  amount: number;
+  currency: string;
+  userId: string;
+  // ...
+}
+
+async function processPayment(req: PaymentRequest) {
+  const existing = await db.transactions.findByIdempotencyKey(
+    req.idempotencyKey
+  );
+  
+  if (existing) {
+    return existing; // Önbellekteki sonucu döndür
+  }
+  
+  // Yeni ödemeyi işle
+  const result = await paymentProvider.charge(req);
+  await db.transactions.save({
+    ...result,
+    idempotencyKey: req.idempotencyKey
+  });
+  
+  return result;
+}
+```
+
+### 2. İşlem Durumu için State Machine
+
+İşlem durumlarını takip etmek için sonlu bir durum makinesi (finite state machine) kullanıyoruz:
+
+```
+PENDING → PROCESSING → COMPLETED
+                    ↓
+                 FAILED → REFUNDING → REFUNDED
+```
+
+Bu, geçersiz durum geçişlerini önler ve sistemi öngörülebilir kılar.
+
+### 3. Webhook İşleme
+
+Ödeme sağlayıcıları asenkron olaylar için webhook gönderir:
+
+```typescript
+// Webhook işleyicisi
+async function handleWebhook(event: WebhookEvent) {
+  // 1. İmzayı doğrula
+  const isValid = verifySignature(event);
+  if (!isValid) throw new Error('Invalid signature');
+  
+  // 2. Mükerrer olup olmadığını kontrol et
+  const processed = await redis.get(`webhook:${event.id}`);
+  if (processed) return { status: 'already_processed' };
+  
+  // 3. Olayı işle
+  await processEvent(event);
+  
+  // 4. İşlendi olarak işaretle
+  await redis.setex(`webhook:${event.id}`, 86400, 'true');
+  
+  return { status: 'success' };
+}
+```
+
+### 4. Güvenlik Önlemleri
+
+**Durağan veri (Data at Rest)**:
+- Şifrelenmiş veritabanı
+- PCI uyumlu tokenizasyon
+- Tam kart numaraları asla saklanmaz
+
+**Aktarım halindeki veri (Data in Transit)**:
+- Yalnızca TLS 1.3
+- Mobil uygulamalar için certificate pinning
+
+**Erişim kontrolü**:
+- Kısa geçerlilik süreli JWT
+- Hız sınırlama (kullanıcı başına dakikada 100 istek)
+- Webhook'lar için IP beyaz listesi
+
+### 5. Mutabakat Sistemi
+
+Günlük otomatik mutabakat:
+
+```typescript
+async function reconcileTransactions(date: Date) {
+  // 1. Kendi veritabanımızdan çek
+  const ourTransactions = await db.transactions.forDate(date);
+  
+  // 2. Sağlayıcıdan çek
+  const providerTransactions = await provider.listTransactions(date);
+  
+  // 3. Karşılaştır ve uyuşmazlıkları işaretle
+  const mismatches = findMismatches(ourTransactions, providerTransactions);
+  
+  if (mismatches.length > 0) {
+    await notifyTeam(mismatches);
+    await createReconciliationTickets(mismatches);
+  }
+}
+```
+
+## Performans Optimizasyonları
+
+### 1. Veritabanı İndeksleme
+
+Ödeme sorguları için kritik indeksler:
+
+```sql
+CREATE INDEX idx_transactions_user_created 
+ON transactions(user_id, created_at DESC);
+
+CREATE INDEX idx_transactions_status_created 
+ON transactions(status, created_at DESC);
+```
+
+### 2. Önbellekleme Stratejisi
+
+- Kullanıcı limitleri: Redis (5 dk TTL)
+- Sağlayıcı durumu: Redis (30 sn TTL)
+- İşlem sonuçları: Redis (24 saat)
+
+### 3. Kuyruk Tabanlı İşleme
+
+Kritik olmayan işlemler asenkron çalışır:
+
+- E-posta makbuzları
+- Webhook yeniden denemeleri
+- Analitik güncellemeleri
+- Raporlama
+
+## İzleme ve Uyarı
+
+Şunları takip ediyoruz:
+
+- **Başarı oranı**: &gt;99.5% olmalı
+- **Yanıt süresi**: P95 &lt;500ms
+- **Başarısız ödemeler**: 5 dakikada 10'dan fazlaysa uyar
+- **Sağlayıcı kesintisi**: Yedek sağlayıcıya otomatik geçiş
+
+## Öğrenilen Dersler
+
+### 1. Her Zaman Bir Yedek Sağlayıcı Olsun
+
+Stripe 2 saat boyunca çalışmadığında, PayPal'a geçişimiz işi kurtardı.
+
+### 2. Hata Senaryolarını Test Edin
+
+Şunları simüle ediyoruz:
+- Sağlayıcı zaman aşımları
+- Veritabanı bağlantı kaybı
+- Ağ bölünmeleri
+- Yarış koşulları (race conditions)
+
+### 3. Gözlemlenebilirlik Kilit Önemde
+
+Düzgün loglama olmadan ödeme sorunlarında hata ayıklamak imkânsız. Şunları logluyoruz:
+- Her istek ve yanıt
+- Tüm durum geçişleri
+- Sağlayıcı API çağrıları
+- Hata stack trace'leri
+
+### 4. Dış API'lere Asla Güvenmeyin
+
+Sağlayıcı SDK'larını circuit breaker ve yeniden deneme mekanizmasıyla sarıyoruz:
+
+```typescript
+const circuitBreaker = new CircuitBreaker(provider.charge, {
+  timeout: 5000,
+  errorThresholdPercentage: 50,
+  resetTimeout: 30000
+});
+```
+
+## Sonuçlar
+
+Üretimde 1 yıl sonra:
+
+- **99.98% uptime**
+- **&lt;300ms P95 gecikme**
+- **Sıfır veri ihlali**
+- **Günde 10K+ işlem**
+- **Aylık $2M+ işlenen tutar**
+
+## Sonuç
+
+Ödeme sistemleri kurmak zor ama ödüllendirici. Temel çıkarımlar:
+
+1. Idempotency pazarlığa açık değildir
+2. Güvenlik paranoyak düzeyde olmalı
+3. Her şeyi izleyin
+4. Sağlayıcı arızaları için plan yapın
+5. Mutabakatı otomatikleştirin
+
+Ödeme sistemleri hakkında sorularınız mı var? Bana yazın!
+
+---
+
+*Sonraki yazı: Akıllı yönlendirme ile ödeme işleme maliyetlerini %40 nasıl düşürdük.*

@@ -1,35 +1,14 @@
+import { useTranslations } from "next-intl"
 import { HomeSection } from "@/components/home/HomeSection"
 import { Reveal } from "@/components/motion/Reveal"
 import { revealDelay } from "@/components/motion/reveal-delay"
 
-const outcomes = [
-  {
-    id: "01",
-    title: "Ship",
-    line: "Launch in weeks, not months.",
-    detail: "A modern stack and deploys that do not wait on a ceremony.",
-  },
-  {
-    id: "02",
-    title: "Sleep",
-    line: "It stays up through the night.",
-    detail: "Monitoring and a response path exist before the first user.",
-  },
-  {
-    id: "03",
-    title: "Scale",
-    line: "Ten times the traffic, same core.",
-    detail: "The architecture absorbs growth instead of asking for a rewrite.",
-  },
-  {
-    id: "04",
-    title: "Cost",
-    line: "The bill stays honest.",
-    detail: "Cache, queries, and right-sized machines. About forty percent less waste.",
-  },
-]
+type Outcome = { title: string; line: string; detail: string }
 
 export const BenefitsSection = () => {
+  const t = useTranslations("home.benefits")
+  const outcomes = t.raw("items") as Outcome[]
+
   return (
     <HomeSection embedded id="keep" sectionClassName="home-grid-benefits">
       <Reveal variant="fade">
@@ -37,24 +16,24 @@ export const BenefitsSection = () => {
           className="text-[11px] font-medium uppercase tracking-[0.28em] text-[var(--link-primary)]"
           style={{ fontFamily: "var(--font-newsreader), Georgia, serif" }}
         >
-          What you keep
+          {t("kicker")}
         </p>
         <h2
           className="mt-3 text-[1.85rem] font-light leading-[1.05] text-foreground"
           style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}
         >
-          Systems that work while you sleep.
+          {t("title")}
         </h2>
       </Reveal>
       <ol className="mt-6">
         {outcomes.map((item, index) => (
-          <li key={item.id} className="py-3">
+          <li key={item.title} className="py-3">
             <Reveal variant="rise" delay={revealDelay(index)}>
               <p
                 className="text-[13px] font-light tabular-nums text-[var(--text-secondary)]"
                 style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}
               >
-                {item.id}
+                0{index + 1}
               </p>
               <p
                 className="mt-1 text-[1.25rem] font-semibold leading-none text-foreground"

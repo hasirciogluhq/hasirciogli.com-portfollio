@@ -1,49 +1,24 @@
-import { MetadataRoute } from "next"
-import { getSiteUrl } from "@/lib/sitemap-config"
+import type { MetadataRoute } from "next"
+import { routing } from "@/i18n/routing"
+import { getEntryLocales, getSlugs } from "@/lib/content"
+import { getLearnPage } from "@/lib/learn"
+import { sitemapEntries } from "@/lib/seo"
 
 /**
- * Site-wide sitemap (no individual blog posts; those are in /blog/sitemap.xml).
+ * Site-wide sitemap: fixed pages and learn pages. Blog URLs are in /blog/sitemap.xml.
+ * lastModified is only set where a real date is known.
  */
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = getSiteUrl()
-  const now = new Date()
+export default function sitemap(): MetadataRoute.Sitemap {
+  const learnSlugs = new Set(routing.locales.flatMap((locale) => getSlugs("learn", locale)))
 
   return [
-    {
-      url: baseUrl,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/about`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/projects`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/contact`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/case-studies`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/mustafa-hasircioglu-kimdir`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
+    ...["/", "/about", "/projects", "/case-studies", "/contact", "/learn"].flatMap((path) => sitemapEntries(path)),
+    ...sitemapEntries("/mustafa-hasircioglu-kimdir", { locales: ["tr"] }),
+    ...[...learnSlugs].flatMap((slug) => {
+      const locales = getEntryLocales("learn", slug)
+      if (locales.length === 0) return []
+      const page = getLearnPage(slug, locales[0])!
+      return sitemapEntries(`/learn/${slug}`, { locales, lastModified: page.updatedAt || page.publishedAt })
+    }),
   ]
 }

@@ -2,8 +2,9 @@
 
 import { cn } from "@/lib/utils"
 import Image from "next/image"
-import Link from "next/link"
 import { Calendar, Clock } from "lucide-react"
+import { useLocale, useTranslations } from "next-intl"
+import { Link } from "@/i18n/navigation"
 
 import { TagPill } from "./TagPill"
 import { formatDate } from "@/lib/blog-utils"
@@ -29,6 +30,8 @@ export function BlogCard({ post, variant = "grid", priority = false, className }
 }
 
 function BlogCardGrid({ post, priority, className }: Omit<BlogCardProps, "variant">) {
+  const t = useTranslations("blog")
+  const locale = useLocale()
   return (
     <Link href={`/blog/${post.slug}`} className={cn("block h-full", className)}>
       <div className="surface-card h-full overflow-hidden p-0">
@@ -65,11 +68,11 @@ function BlogCardGrid({ post, priority, className }: Omit<BlogCardProps, "varian
           <div className="ui-caption flex items-center gap-3 text-muted-foreground">
             <div className="flex items-center gap-1">
               <Calendar className="h-3 w-3" strokeWidth={1.5} />
-              <span>{formatDate(post.publishedAt, "short")}</span>
+              <span>{formatDate(post.publishedAt, "short", locale)}</span>
             </div>
             <div className="flex items-center gap-1">
               <Clock className="h-3 w-3" strokeWidth={1.5} />
-              <span>{post.readingTime} min</span>
+              <span>{t("minutes", { count: post.readingTime })}</span>
             </div>
           </div>
 
@@ -96,6 +99,8 @@ function BlogCardGrid({ post, priority, className }: Omit<BlogCardProps, "varian
 }
 
 function BlogCardList({ post, priority, className }: Omit<BlogCardProps, "variant">) {
+  const t = useTranslations("blog")
+  const locale = useLocale()
   return (
     <Link href={`/blog/${post.slug}`} className={cn("block", className)}>
       <div className="surface-card overflow-hidden p-0">
@@ -144,9 +149,9 @@ function BlogCardList({ post, priority, className }: Omit<BlogCardProps, "varian
               <div>
                 <div className="ui-nav font-semibold text-foreground">{post.author.title || "Anonymous"}</div>
                 <div className="ui-caption flex items-center gap-2 text-muted-foreground">
-                  <span>{formatDate(post.publishedAt, "short")}</span>
+                  <span>{formatDate(post.publishedAt, "short", locale)}</span>
                   <span>·</span>
-                  <span>{post.readingTime} min read</span>
+                  <span>{t("minutesRead", { count: post.readingTime })}</span>
                 </div>
               </div>
             </div>
@@ -158,6 +163,8 @@ function BlogCardList({ post, priority, className }: Omit<BlogCardProps, "varian
 }
 
 function BlogCardSpotlight({ post, priority, className }: Omit<BlogCardProps, "variant">) {
+  const t = useTranslations("blog")
+  const locale = useLocale()
   return (
     <Link href={`/blog/${post.slug}`} className={cn("block", className)}>
       <div className="surface-card overflow-hidden p-0">
@@ -207,9 +214,9 @@ function BlogCardSpotlight({ post, priority, className }: Omit<BlogCardProps, "v
               <div>
                 <div className="ui-nav font-semibold text-white">{post.author.title || "Anonymous"}</div>
                 <div className="ui-caption flex items-center gap-2 text-white/75">
-                  <span>{formatDate(post.publishedAt, "short")}</span>
+                  <span>{formatDate(post.publishedAt, "short", locale)}</span>
                   <span>·</span>
-                  <span>{post.readingTime} min read</span>
+                  <span>{t("minutesRead", { count: post.readingTime })}</span>
                 </div>
               </div>
             </div>

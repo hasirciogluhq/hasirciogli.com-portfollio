@@ -1,88 +1,78 @@
-import fs from "fs";
-import path from "path";
-import matter from "gray-matter";
-import { calculateReadingTime } from "./blog-utils";
+import en from "../../messages/en.json"
+import ru from "../../messages/ru.json"
+import tr from "../../messages/tr.json"
+import { routing, type Locale } from "@/i18n/routing"
+import { SITE_URL } from "@/lib/site"
+import { calculateReadingTime } from "./blog-utils"
+import { getSlugs, readEntry } from "./content"
 
 /**
- * Blog Query Utilities & Types (MDX Implementation)
+ * Blog queries. Posts are MDX files in content/posts/<locale>/<slug>.mdx
  */
 
-export interface BlogPostMeta {
-  id: string;
-  title: string;
-  slug: string;
-  excerpt: string;
-  coverImage: string;
-  publishedAt: string;
-  readingTime: number;
-  status: "draft" | "published" | "archived";
-  featured: boolean;
-  tags: Array<{ title: string; slug: string; color: string }>;
-  primaryTag?: { title: string; slug: string; color: string };
-  author: {
-    title: string;
-    slug: string;
-    avatar: string;
-    role: string;
-    bio?: string;
-    website?: string;
-    github?: string;
-    linkedin?: string;
-    twitter?: string;
-    featured: boolean;
-    postCount?: number;
-  };
-}
-
-export interface BlogPostFull extends BlogPostMeta {
-  body: string;
-  seoTitle?: string;
-  seoDescription?: string;
-  ogImage?: string;
-  updatedAt?: string;
-  enableToc: boolean;
-  enableComments: boolean;
-}
-
-export interface TagData {
-  title: string;
-  slug: string;
-  description?: string;
-  color: string;
-  featured: boolean;
-  postCount?: number;
+export interface TagRef {
+  title: string
+  slug: string
+  color: string
 }
 
 export interface AuthorData {
-  title: string;
-  slug: string;
-  avatar: string;
-  role: string;
-  bio: string;
-  website?: string;
-  github?: string;
-  linkedin?: string;
-  twitter?: string;
-  featured: boolean;
-  postCount?: number;
+  title: string
+  slug: string
+  avatar: string
+  role: string
+  bio: string
+  website?: string
+  github?: string
+  linkedin?: string
+  twitter?: string
+  featured: boolean
+  postCount?: number
 }
 
-const postsDirectory = path.join(process.cwd(), "content/posts");
+export interface BlogPostMeta {
+  id: string
+  title: string
+  slug: string
+  excerpt: string
+  coverImage: string
+  publishedAt: string
+  updatedAt?: string
+  readingTime: number
+  status: "draft" | "published" | "archived"
+  featured: boolean
+  tags: TagRef[]
+  primaryTag?: TagRef
+  author: AuthorData
+}
 
-// Default author
-const defaultAuthor: AuthorData = {
-  title: "Mustafa Hasırcıoğlu",
-  slug: "mustafa-hasircioglu",
-  avatar: "/star-logo.jpg",
-  role: "Software Engineer & Founder",
-  bio: "Full-stack developer specializing in cloud infrastructure, payment systems, and scalable architectures.",
-  website: "https://hasirciogluhq.com",
-  github: "hasirciogluhq",
-  linkedin: "hasircioglu",
-  twitter: "hasirciogluhq",
-  featured: true,
-  postCount: 0,
-};
+export interface BlogPostFull extends BlogPostMeta {
+  body: string
+  seoTitle?: string
+  seoDescription?: string
+}
+
+export interface TagData extends TagRef {
+  featured: boolean
+  postCount: number
+}
+
+const messages = { en, tr, ru }
+
+function getAuthor(locale: Locale): AuthorData {
+  return {
+    title: "Mustafa Hasırcıoğlu",
+    slug: "mustafa-hasircioglu",
+    avatar: "/star-logo.jpg",
+    role: messages[locale].author.role,
+    bio: messages[locale].author.bio,
+    website: SITE_URL,
+    github: "hasirciogluhq",
+    linkedin: "hasircioglu",
+    twitter: "hasirciogluhq",
+    featured: true,
+  }
+}
 
 // Tag colors mapping
 const tagColors: Record<string, string> = {
@@ -114,225 +104,120 @@ const tagColors: Record<string, string> = {
   architecture: "blue",
   craftsmanship: "emerald",
   "software-engineering": "indigo",
-};
-
-function getPostFiles() {
-  if (!fs.existsSync(postsDirectory)) {
-    return [];
-  }
-  return fs.readdirSync(postsDirectory).filter((file) => file.endsWith(".mdx"));
 }
 
-function getPostByFilename(filename: string): BlogPostFull | null {
-  try {
-    const slug = filename.replace(/\.mdx$/, "");
-    const fullPath = path.join(postsDirectory, filename);
-    const fileContents = fs.readFileSync(fullPath, "utf8");
-    const { data, content } = matter(fileContents);
+/** Tag label from messages/<locale>.json ("tags"), or the slug made readable. */
+function tagTitle(slug: string, locale: Locale): string {
+  const label = (messages[locale].tags as Record<string, string>)[slug]
+  return label ?? (slug.charAt(0).toUpperCase() + slug.slice(1)).replace(/-/g, " ")
+}
 
-    const tags = (data.tags || []).map((tag: string) => ({
-      title: tag.charAt(0).toUpperCase() + tag.slice(1),
-      slug: tag.toLowerCase(),
-      color: tagColors[tag.toLowerCase()] || "blue",
-    }));
+function getPost(slug: string, locale: Locale): BlogPostFull | null {
+  const entry = readEntry("posts", locale, slug)
+  if (!entry) return null
+  const { data, body } = entry
 
-    return {
-      id: slug,
-      slug,
-      title: data.title || "",
-      excerpt: data.excerpt || "",
-      coverImage: data.coverImage || "",
-      publishedAt: data.publishedAt || new Date().toISOString(),
-      updatedAt: data.updatedAt,
-      readingTime: calculateReadingTime(content),
-      status: data.status || "published",
-      featured: data.featured || false,
-      tags,
-      primaryTag: tags[0],
-      author: data.author || defaultAuthor,
-      body: content,
-      seoTitle: data.seoTitle,
-      seoDescription: data.seoDescription || data.excerpt,
-      ogImage: data.ogImage || data.coverImage,
-      enableToc: data.enableToc !== false,
-      enableComments: data.enableComments !== false,
-    };
-  } catch (error) {
-    console.error(`Error reading post ${filename}:`, error);
-    return null;
+  const tags: TagRef[] = (data.tags || []).map((tag: string) => {
+    const tagSlug = tag.toLowerCase()
+    return { title: tagTitle(tagSlug, locale), slug: tagSlug, color: tagColors[tagSlug] || "blue" }
+  })
+
+  return {
+    id: slug,
+    slug,
+    title: data.title || "",
+    excerpt: data.excerpt || "",
+    coverImage: data.coverImage || "",
+    publishedAt: data.publishedAt,
+    updatedAt: data.updatedAt,
+    readingTime: calculateReadingTime(body),
+    status: data.status || "published",
+    featured: data.featured || false,
+    tags,
+    primaryTag: tags[0],
+    author: getAuthor(locale),
+    body,
+    seoTitle: data.seoTitle,
+    seoDescription: data.seoDescription,
   }
 }
 
-/**
- * Get all published blog posts
- */
-export async function getAllPosts(options?: {
-  limit?: number;
-  skip?: number;
-  featured?: boolean;
-  tag?: string;
-  author?: string;
-}): Promise<BlogPostMeta[]> {
-  const files = getPostFiles();
-  let posts = files
-    .map(getPostByFilename)
-    .filter(
-      (post): post is BlogPostFull =>
-        post !== null && post.status === "published"
-    );
-
-  // Apply filters
-  if (options?.featured !== undefined) {
-    posts = posts.filter((post) => post.featured === options.featured);
-  }
-  if (options?.tag) {
-    posts = posts.filter((post) =>
-      post.tags.some((t) => t.slug === options.tag)
-    );
-  }
-  if (options?.author) {
-    posts = posts.filter((post) => post.author.slug === options.author);
-  }
-
-  // Sort by date
-  posts.sort(
-    (a, b) =>
-      new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
-  );
-
-  // Apply pagination
-  if (options?.skip) {
-    posts = posts.slice(options.skip);
-  }
-  if (options?.limit) {
-    posts = posts.slice(0, options.limit);
-  }
-
-  return posts;
-}
-
-/**
- * Get a single blog post by slug
- */
-export async function getPostBySlug(
-  slug: string
-): Promise<BlogPostFull | null> {
-  const filename = `${slug}.mdx`;
-  return getPostByFilename(filename);
-}
-
-/**
- * Get related posts based on tags
- */
-export async function getRelatedPosts(
-  postId: string,
-  limit: number = 3
+/** All published posts of a language, newest first. */
+export async function getAllPosts(
+  locale: Locale,
+  options: { limit?: number; tag?: string } = {},
 ): Promise<BlogPostMeta[]> {
-  const currentPost = await getPostBySlug(postId);
-  if (!currentPost) return [];
+  const posts = getSlugs("posts", locale)
+    .map((slug) => getPost(slug, locale))
+    .filter((post): post is BlogPostFull => post !== null && post.status === "published")
+    .filter((post) => !options.tag || post.tags.some((tag) => tag.slug === options.tag))
+    .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
+    // The body is only needed on the post page; do not ship it to client components.
+    .map(({ body: _body, ...meta }) => meta)
 
-  const allPosts = await getAllPosts();
-
-  // Find posts with overlapping tags
-  const relatedPosts = allPosts
-    .filter((post) => post.slug !== postId)
-    .map((post) => ({
-      post,
-      score: post.tags.filter((tag) =>
-        currentPost.tags.some((t) => t.slug === tag.slug)
-      ).length,
-    }))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit)
-    .map(({ post }) => post);
-
-  return relatedPosts;
+  return options.limit ? posts.slice(0, options.limit) : posts
 }
 
-/**
- * Get all tags with post counts
- */
-export async function getAllTags(): Promise<TagData[]> {
-  const posts = await getAllPosts();
-  const tagMap = new Map<string, TagData>();
-
-  posts.forEach((post) => {
-    post.tags.forEach((tag) => {
-      if (tagMap.has(tag.slug)) {
-        const existing = tagMap.get(tag.slug)!;
-        existing.postCount = (existing.postCount || 0) + 1;
-      } else {
-        tagMap.set(tag.slug, {
-          ...tag,
-          description: "",
-          featured: ["infrastructure", "product", "design"].includes(tag.slug),
-          postCount: 1,
-        });
-      }
-    });
-  });
-
-  return Array.from(tagMap.values()).sort(
-    (a, b) => (b.postCount || 0) - (a.postCount || 0)
-  );
+export async function getPostBySlug(slug: string, locale: Locale): Promise<BlogPostFull | null> {
+  const post = getPost(slug, locale)
+  return post?.status === "published" ? post : null
 }
 
-/**
- * Get tag by slug
- */
-export async function getTagBySlug(slug: string): Promise<TagData | null> {
-  const tags = await getAllTags();
-  return tags.find((t) => t.slug === slug) || null;
-}
+/** Other posts, those sharing the most tags first. */
+export async function getRelatedPosts(slug: string, locale: Locale, limit = 3): Promise<BlogPostMeta[]> {
+  const posts = await getAllPosts(locale)
+  const current = posts.find((post) => post.slug === slug)
+  if (!current) return []
 
-/**
- * Get all authors with post counts
- */
-export async function getAllAuthors(): Promise<AuthorData[]> {
-  const posts = await getAllPosts();
-  return [
-    {
-      ...defaultAuthor,
-      postCount: posts.length,
-    },
-  ];
-}
-
-/**
- * Get author by slug
- */
-export async function getAuthorBySlug(
-  slug: string
-): Promise<AuthorData | null> {
-  const posts = await getAllPosts();
-  if (slug === defaultAuthor.slug) {
-    return {
-      ...defaultAuthor,
-      postCount: posts.length,
-    };
-  }
-  return null;
-}
-
-/**
- * Search posts by title, excerpt, or body
- */
-export async function searchPosts(
-  query: string,
-  limit: number = 10
-): Promise<BlogPostMeta[]> {
-  const posts = await getAllPosts();
-  const lowerQuery = query.toLowerCase();
+  const score = (post: BlogPostMeta) =>
+    post.tags.filter((tag) => current.tags.some((other) => other.slug === tag.slug)).length
 
   return posts
-    .filter(
-      (post) =>
-        post.title.toLowerCase().includes(lowerQuery) ||
-        post.excerpt.toLowerCase().includes(lowerQuery) ||
-        post.tags.some((tag) => tag.title.toLowerCase().includes(lowerQuery))
-    )
-    .slice(0, limit);
+    .filter((post) => post.slug !== slug)
+    .sort((a, b) => score(b) - score(a))
+    .slice(0, limit)
 }
 
-// Re-export utility functions from blog-utils
-export { calculateReadingTime, formatDate } from "./blog-utils";
+export async function getAllTags(locale: Locale): Promise<TagData[]> {
+  const tags = new Map<string, TagData>()
+  for (const post of await getAllPosts(locale)) {
+    for (const tag of post.tags) {
+      const existing = tags.get(tag.slug)
+      if (existing) existing.postCount += 1
+      else
+        tags.set(tag.slug, {
+          ...tag,
+          featured: ["infrastructure", "product", "design"].includes(tag.slug),
+          postCount: 1,
+        })
+    }
+  }
+  return Array.from(tags.values()).sort((a, b) => b.postCount - a.postCount)
+}
+
+export async function getTagBySlug(slug: string, locale: Locale): Promise<TagData | null> {
+  return (await getAllTags(locale)).find((tag) => tag.slug === slug) ?? null
+}
+
+/** Languages in which a tag has at least `min` posts. */
+export async function getTagLocales(slug: string, min = 1): Promise<Locale[]> {
+  const found: Locale[] = []
+  for (const locale of routing.locales) {
+    const tag = await getTagBySlug(slug, locale)
+    if (tag && tag.postCount >= min) found.push(locale)
+  }
+  return found
+}
+
+/** Tag pages with a single post repeat that post; they stay out of the index. */
+export const MIN_POSTS_FOR_INDEXED_TAG = 2
+
+export async function getAllAuthors(locale: Locale): Promise<AuthorData[]> {
+  return [{ ...getAuthor(locale), postCount: (await getAllPosts(locale)).length }]
+}
+
+export async function getAuthorBySlug(slug: string, locale: Locale): Promise<AuthorData | null> {
+  return (await getAllAuthors(locale)).find((author) => author.slug === slug) ?? null
+}
+
+export { calculateReadingTime, formatDate } from "./blog-utils"

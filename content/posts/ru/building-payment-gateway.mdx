@@ -1,0 +1,249 @@
+---
+title: "Как мы построили платежный шлюз: технический разбор"
+excerpt: "Как мы создали безопасную и масштабируемую систему обработки платежей, которая ежедневно обрабатывает тысячи транзакций. Архитектура, безопасность и уроки, которые мы извлекли."
+seoTitle: "Архитектура платежного шлюза: idempotency, вебхуки и сверка"
+seoDescription: "Как мы построили платежный шлюз, который обрабатывает более 10 тысяч транзакций в день: idempotency, конечный автомат, вебхуки, сверка и уроки."
+coverImage: "/payment-gateway-1.jpg"
+publishedAt: "2025-01-05"
+tags:
+  - product
+  - infrastructure
+  - technology
+featured: false
+status: published
+---
+
+Платежные системы — критическая инфраструктура. Один баг может стоить миллионов. Вот как мы построили [hsrcpay.com](https://hsrcpay.com), чтобы безопасно обрабатывать транзакции в масштабе.
+
+## Задача
+
+Построить платежный шлюз, который:
+- Обрабатывает более 10K транзакций в день
+- Работает с несколькими платежными провайдерами
+- Поддерживает 99.99% uptime
+- Соответствует стандартам PCI-DSS
+- Обеспечивает мгновенную сверку
+
+## Обзор архитектуры
+
+### Общая схема
+
+```
+Client → API Gateway → Payment Service → Provider (Stripe/PayPal)
+                    ↓
+              Database (PostgreSQL)
+                    ↓
+              Message Queue (RabbitMQ)
+                    ↓
+        Background Workers (Reconciliation)
+```
+
+## Ключевые технические решения
+
+### 1. Idempotency Keys
+
+**Проблема**: сбои сети могут привести к повторным списаниям.
+
+**Решение**: каждая транзакция получает уникальный idempotency key.
+
+```typescript
+interface PaymentRequest {
+  idempotencyKey: string; // UUID
+  amount: number;
+  currency: string;
+  userId: string;
+  // ...
+}
+
+async function processPayment(req: PaymentRequest) {
+  const existing = await db.transactions.findByIdempotencyKey(
+    req.idempotencyKey
+  );
+  
+  if (existing) {
+    return existing; // Возвращаем закэшированный результат
+  }
+  
+  // Обрабатываем новый платеж
+  const result = await paymentProvider.charge(req);
+  await db.transactions.save({
+    ...result,
+    idempotencyKey: req.idempotencyKey
+  });
+  
+  return result;
+}
+```
+
+### 2. Конечный автомат для статуса транзакции
+
+Для отслеживания состояний транзакций мы используем конечный автомат:
+
+```
+PENDING → PROCESSING → COMPLETED
+                    ↓
+                 FAILED → REFUNDING → REFUNDED
+```
+
+Это исключает недопустимые переходы между состояниями и делает систему предсказуемой.
+
+### 3. Обработка вебхуков
+
+Платежные провайдеры отправляют вебхуки для асинхронных событий:
+
+```typescript
+// Обработчик вебхуков
+async function handleWebhook(event: WebhookEvent) {
+  // 1. Проверяем подпись
+  const isValid = verifySignature(event);
+  if (!isValid) throw new Error('Invalid signature');
+  
+  // 2. Проверяем на дубликаты
+  const processed = await redis.get(`webhook:${event.id}`);
+  if (processed) return { status: 'already_processed' };
+  
+  // 3. Обрабатываем событие
+  await processEvent(event);
+  
+  // 4. Помечаем как обработанное
+  await redis.setex(`webhook:${event.id}`, 86400, 'true');
+  
+  return { status: 'success' };
+}
+```
+
+### 4. Меры безопасности
+
+**Данные в покое (Data at Rest)**:
+- Зашифрованная база данных
+- Токенизация в соответствии с PCI
+- Полные номера карт никогда не сохраняются
+
+**Данные в передаче (Data in Transit)**:
+- Только TLS 1.3
+- Certificate pinning для мобильных приложений
+
+**Контроль доступа**:
+- JWT с коротким сроком действия
+- Rate limiting (100 запросов в минуту на пользователя)
+- IP whitelist для вебхуков
+
+### 5. Система сверки
+
+Ежедневная автоматическая сверка:
+
+```typescript
+async function reconcileTransactions(date: Date) {
+  // 1. Получаем данные из нашей БД
+  const ourTransactions = await db.transactions.forDate(date);
+  
+  // 2. Получаем данные от провайдера
+  const providerTransactions = await provider.listTransactions(date);
+  
+  // 3. Сравниваем и отмечаем расхождения
+  const mismatches = findMismatches(ourTransactions, providerTransactions);
+  
+  if (mismatches.length > 0) {
+    await notifyTeam(mismatches);
+    await createReconciliationTickets(mismatches);
+  }
+}
+```
+
+## Оптимизации производительности
+
+### 1. Индексы в базе данных
+
+Критичные индексы для платежных запросов:
+
+```sql
+CREATE INDEX idx_transactions_user_created 
+ON transactions(user_id, created_at DESC);
+
+CREATE INDEX idx_transactions_status_created 
+ON transactions(status, created_at DESC);
+```
+
+### 2. Стратегия кэширования
+
+- Лимиты пользователей: Redis (TTL 5 мин)
+- Статус провайдера: Redis (TTL 30 сек)
+- Результаты транзакций: Redis (24 часа)
+
+### 3. Обработка через очереди
+
+Некритичные операции выполняются асинхронно:
+
+- Email-квитанции
+- Повторные отправки вебхуков
+- Обновления аналитики
+- Отчетность
+
+## Мониторинг и алертинг
+
+Мы отслеживаем:
+
+- **Success rate**: должен быть &gt;99.5%
+- **Время ответа**: P95 &lt;500ms
+- **Неуспешные платежи**: алерт, если &gt;10 за 5 мин
+- **Недоступность провайдера**: автоматическое переключение на резервный
+
+## Уроки
+
+### 1. Всегда имейте резервного провайдера
+
+Когда Stripe лежал 2 часа, переход на PayPal спас ситуацию.
+
+### 2. Тестируйте сценарии сбоев
+
+Мы моделируем:
+- Таймауты провайдера
+- Потерю соединения с базой данных
+- Сетевые разделения
+- Race conditions
+
+### 3. Наблюдаемость — ключевое требование
+
+Без нормального логирования отлаживать проблемы с платежами невозможно. Мы логируем:
+- Каждый запрос и ответ
+- Все переходы состояний
+- Вызовы API провайдеров
+- Стектрейсы ошибок
+
+### 4. Никогда не доверяйте внешним API
+
+Оборачивайте SDK провайдеров в circuit breakers и retries:
+
+```typescript
+const circuitBreaker = new CircuitBreaker(provider.charge, {
+  timeout: 5000,
+  errorThresholdPercentage: 50,
+  resetTimeout: 30000
+});
+```
+
+## Результаты
+
+Через год в production:
+
+- **99.98% uptime**
+- **&lt;300ms P95 latency**
+- **Ноль утечек данных**
+- **Более 10K транзакций в день**
+- **Более $2M обработано ежемесячно**
+
+## Заключение
+
+Строить платежные системы сложно, но это того стоит. Главные выводы:
+
+1. Idempotency обязательна
+2. Безопасность должна быть параноидальной
+3. Мониторьте всё
+4. Закладывайте сбои провайдеров
+5. Автоматизируйте сверку
+
+Вопросы по платежным системам? Пишите!
+
+---
+
+*Следующая статья: как мы сократили расходы на обработку платежей на 40% с помощью умной маршрутизации.*

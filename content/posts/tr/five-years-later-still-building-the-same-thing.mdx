@@ -1,0 +1,612 @@
+---
+title: "Beş Yıl Sonra, Hâlâ Aynı Şeyi İnşa Ediyorum"
+excerpt: "HSRCPay'i 2020'de inşa ettim, 2025'te yeniden inşa ediyorum. Aynı vizyon, tamamen farklı bir uygulama. Beş yıl boyunca hiç pes etmemenin görünümü bu."
+coverImage: "/blog/hsrcpay-at-2025.png"
+publishedAt: "2025-11-05"
+tags:
+  - hsrcpay
+  - journey
+  - persistence
+  - payment-systems
+  - architecture
+  - philosophy
+featured: false
+status: published
+seoTitle: "Beş Yıl Sonra: Hâlâ Aynı Şeyi İnşa Ediyorum"
+seoDescription: "HSRCPay'i 2020'de PHP ile, 2025'te TypeScript ile iki kez inşa etmenin gerçek hikâyesi. Aynı vizyon, farklı uygulama, beş yıllık azim ve hiç vazgeçmemek."
+enableToc: true
+enableComments: true
+---
+
+Dürüst olayım.
+
+HSRCPay'i 2020'de inşa ettim. 2025'te yeniden inşa ediyorum.
+
+Aynı vizyon. Aynı misyon. Tamamen farklı uygulama.
+
+**Beş yıl.** Aynı proje. Hâlâ "bitti" demedim.
+
+Bazıları buna başarısızlık der. Ben buna **saplantılı bir azim** derim. Ve bununla gurur duyuyorum.
+
+---
+
+## Beni Tanımlayan Söz
+
+Web sitemde şunu yazmıştım:
+
+> "20 kere başarısız oldum. 21'incisinde de başarısız olacağım. Ama 22. denemede başaracağım. Ve o olduğunda... koş. Seni kovalamayacağım. Sen de dolanıp... benim olduğum yere geleceksin."
+
+Bu boş bir motivasyon lafı değil. Bu benim gerçeğim.
+
+21 yaşındayım. 5 yıldır ödeme sistemleri inşa ediyorum. Yön değiştirdim, başarısız oldum, yeniden inşa ettim ve öğrendim. Ama **hiç durmadım**.
+
+**Durmadan ileri.** Bildiğim tek çalışma biçimi bu.
+
+---
+
+## 2020: İlk Sürüm
+
+2020'de neler inşa ettiğimi göstereyim. Çalışıyordu... işlevseldi. Gerçek ödemeleri işliyordu. Ama bugün bakınca, bir bisikletle Formula 1 arabasını kıyaslamak gibi.
+
+### Eski Kod
+
+2020'de ödeme geçitlerini şöyle yönetiyordum:
+
+```php
+class GatesController extends FFDatabase
+{
+    public function getGate($gate_id){
+        $res = FFDatabase::cfun()
+            ->select("payment_gates")
+            ->where("gate_id", $gate_id)
+            ->run()
+            ->get();
+        
+        if ($res == "no-result"){
+            return false;
+        }else if($res == false)
+            return false;
+        else
+            return $res;
+    }
+}
+```
+
+Çalışıyordu. Ödemeleri işliyordu. Ama şunlardı:
+- Sabit kodlanmış veritabanı sorguları
+- Tip güvenliği yok
+- Hata yönetimi stratejisi yok
+- Sağlayıcı soyutlaması yok
+- Sadece... çalışsın yeter
+
+### Ödeme Akışı
+
+O dönemde 3DS ödemelerini şöyle yönetiyordum:
+
+```php
+class DENIZBankPayment
+{
+    public function create_pay($order_id, $price, $currency_unit, 
+                              $ccname, $ccnumber, $ccyear, $ccmonth, $cccvv)
+    {
+        $shopCode = $result["test_mode"] ? "3123" : $result2->shop_code;
+        $purchaseAmount = $price;
+        $orderId = $order_id;
+        
+        // Hash'i elle oluştur
+        $hashstr = $shopCode . $orderId . $purchaseAmount . 
+                   $okUrl . $failUrl . $txnType . $installmentCount . 
+                   $rnd . $merchantPass;
+        $hash = base64_encode(pack('H*',sha1($hashstr)));
+        
+        // HTML formunu oluştur ve otomatik gönder
+        ?>
+        <form method="post" action="<?php echo $result["test_mode"] 
+            ? "https://test.inter-vpos.com.tr/mpi/Default.aspx" 
+            : "https://inter-vpos.com.tr/mpi/Default.aspx"; ?>">
+            <input type="text" name="Pan" value="<?php echo $ccnumber; ?>">
+            <!-- ... diğer alanlar ... -->
+        </form>
+        <script>document.getElementById("submit_button").click();</script>
+        <?php
+    }
+}
+```
+
+**Çalışıyordu.** Gerçek ödemeler geçiyordu. Gerçek para işleniyordu.
+
+Ama her banka entegrasyonu şuydu:
+- Sabit kodlu
+- Elle yapılan
+- Soyutlama yok
+- Her sağlayıcı için kopyala-yapıştır
+- Hata eşlemesi yok
+- Yeniden deneme mantığı yok
+
+16 yaşındaydım. Daha iyisini bilmiyordum. Sadece çalışsın diye yaptım.
+
+Biliyor musun? O eski sürüm bugün hâlâ çalışıyor. Canlı ortamda. Sistemi kendi sunucularında barındıran birden fazla işletme üzerinden her yıl milyonlarca düzeyinde gerçek finansal hacmi işliyor.
+
+Tam telemetriye sahip değilim (sistemi bağımsız çalıştırıyorlar), ama bunu bilmeye yetecek kadarını görüyorum:
+
+**16 yaşında inşa ettiğim bir şey hâlâ gerçek parayı, güvenilir biçimde hareket ettiriyor.**
+
+Tüm sınırlarıyla yazdığım bir kodun 5 yıl sonra hâlâ gerçek işlemleri taşıması? Çılgınca. Ama aynı zamanda neden yeniden inşa ettiğimi de gösteriyor. O işletmeler daha iyisini hak ediyor. Şimdi nasıl inşa edeceğimi bildiğim mimariyi hak ediyorlar.
+
+---
+
+## 2025: Yeniden İnşa
+
+Şimdi bugün inşa ettiğime bak.
+
+### Yeni Mimari
+
+```typescript
+export class BasePaymentProviderAdapter
+  implements IGatewayPaymentProviderAdapter
+{
+  private configParser: ConfigurationParser;
+  private mappingUtils: MappingUtilities;
+  private authManager: AuthManager;
+  private currencyConverter: CurrencyConverter;
+  private requestHandler: RequestHandler;
+
+  constructor(configContentsAsString: string) {
+    const config = parseConfig(configContentsAsString) as TProviderConfig;
+    this.providerConfig = config;
+    
+    // Modüler, birleştirilebilir bileşenler
+    this.configParser = new ConfigurationParser();
+    this.mappingUtils = new MappingUtilities(config);
+    this.authManager = new AuthManager(this.mappingUtils);
+    this.currencyConverter = new CurrencyConverter(config);
+    this.requestHandler = new RequestHandler(
+      this.mappingUtils,
+      this.authManager,
+      this.currencyConverter,
+      config
+    );
+  }
+}
+```
+
+**Her sağlayıcı yapılandırma dosyalarıyla ayarlanıyor.** Sabit kodlama yok. Kopyala-yapıştır yok.
+
+### Akış Motoru
+
+```typescript
+async pay(params: TPaymentProviderPayParams): Promise<TPaymentProviderPayResponse> {
+  if (params.threeDS === true || params.threeDS === undefined) {
+    return await this.payWith3DS(params, dryRun);
+  } else {
+    return await this.payNonSecure(params, dryRun);
+  }
+}
+
+private async payWith3DS(params: TPaymentProviderPayParams): Promise<TPaymentProviderPayResponse> {
+  const endpointConfig = this.providerConfig.endpoints[endpointName];
+  
+  const flowResult = await this.requestHandler.makeEndpointRequest(
+    endpointConfig,
+    rootData,
+    dryRun
+  );
+  
+  // Akıllı hata sınıflandırması
+  const errorInfo = this._classifyFlowError(failedStep.response, failedStep.step);
+  
+  // Otomatik yeniden deneme mantığı
+  // Çoklu sağlayıcı failover
+  // Akış koşullarının değerlendirilmesi
+}
+```
+
+**Tip güvenli.** **Modüler.** **Test edilebilir.** **Ölçeklenebilir.**
+
+Aynı işlevsellik. Kalite açısından bambaşka bir evren.
+
+### Yapılandırma Odaklı Mimari
+
+Her bankayı tek tek sabit kodlamak yerine, her şeyi yapılandırmada tanımlıyorum:
+
+```example-config-definition (temsili)
+provider:
+  id: "qnb_finansbank"
+  name: "QNB Finansbank"
+  type: "bank"
+
+actionMapping:
+  payNonSecure: "payNonSecure"
+  capture: "capture"
+
+endpoints:
+  payNonSecure:
+    - id: "payNonSecure"
+      path: "{{variables.baseUrl}}/api/v1/authorize"
+      method: "POST"
+      authentication:
+        type: "token"
+        tokenAlgorithm: "hmac-sha1"
+        tokenFields:
+          - "credentials.username"
+          - "orderId"
+          - "amount"
+      
+      flowConditions:
+        success:
+          - field: "payNonSecure.mapped.response.errCode"
+            operator: "not_exists"
+        failed:
+          - field: "payNonSecure.mapped.response.errCode"
+            operator: "in"
+            values: ["E01", "D01"]
+```
+
+**Yeni bir banka mı ekleyeceksin?** Bir yapılandırma dosyası yaz. **Kod değişikliği yok.** Dağıtım yok. Sadece yapılandırma.
+
+---
+
+## Beş Yılda Neler Değişti
+
+### 1. Sabit Kodlamadan Yapılandırılabilire
+
+**2020:** Her banka entegrasyonu, sabit kodlu mantığa sahip ayrı bir PHP dosyasıydı.
+
+**2025:** Her banka bir yapılandırma dosyası. Motor hepsini tek tip biçimde yönetiyor.
+
+### 2. "Çalışsın"dan "Doğru Olsun"a
+
+**2020:** 
+```php
+if ($res == "no-result"){
+    return false;
+}else if($res == false)
+    return false;
+else
+    return $res;
+```
+
+**2025:**
+```typescript
+async pay(params: TPaymentProviderPayParams): Promise<TPaymentProviderPayResponse> {
+  // Tip güvenli parametreler
+  // Kapsamlı hata yönetimi
+  // Üssel geri çekilmeyle (exponential backoff) yeniden deneme mantığı
+  // Çoklu sağlayıcı failover
+  // Akış koşulu değerlendirmesi
+  // Akıllı hata sınıflandırması
+}
+```
+
+### 3. Elle Yönetimden Orkestrasyona
+
+**2020:** Her ödeme adımı elle yapılıyordu. 3DS başarısız olursa, elle müdahale etmek gerekiyordu.
+
+**2025:** Otomatik yeniden deneme, failover ve hata sınıflandırmasıyla çok adımlı orkestrasyon.
+
+### 4. "Çalışıyor"dan "Ölçekleniyor"a
+
+**2020:** Saniyede ~100 isteği karşılıyordu. Bu yeterliydi.
+
+**2025:** Düzgün kuyruklama, önbellekleme ve yatay ölçekleme ile saniyede binlerce isteğe göre tasarlandı.
+
+---
+
+## Öğrenme Hakkındaki Zor Gerçek
+
+Kimsenin söylemediği şey şu: **öğrenmek zaman alır.**
+
+Kubernetes PVC ve PV'yi anlamaya **3 ay** harcadım.
+
+Üç. Ay.
+
+Sürekli şunu sordum: "İkisine de neden ihtiyaç var? PV gerçek nesne ise, PVC neden var?"
+
+Dokümantasyon okudum. Videolar izledim. Örnekler denedim. **Hiçbiri oturmadı.**
+
+Sonra bir gün oturdu.
+
+**PVC sanal nesne. PV gerçek depolama. PVC, PV'ye bağlanır.**
+
+Yara bandı gibi. Anlayınca basit. Ama anlamam 3 ay sürdü.
+
+**Ve bu sorun değil.**
+
+Çünkü anladıktan sonra Kubernetes'i sadece kullanmadım. Onunla çoklu veri merkezi mimarileri **tasarladım**. Overlay ağlar kurdum. Dağıtık depolama için Rook + CephFS kurdum.
+
+**Derin kavrayış zaman alır. Ama sonsuza dek kalır.**
+
+Ve bu derin kavrayış sadece teoride kalmadı. Gerçek zamanlı sosyal platformlar, oyun sunucuları ve e-ticaret sistemleri inşa ettim.
+
+Bazı projeler başarılı oldu. Bazıları başarısız oldu. Bazıları hâlâ yapılıyor. Ama her biri bana bir şey öğretti. Her başarısızlık yaklaşımımı inceltti. Her başarı yolu doğruladı.
+
+---
+
+## Neden Hâlâ Aynı Şeyi İnşa Ediyorum
+
+İnsanlar soruyor: "Zaten inşa ettiğin bir şeyi neden yeniden inşa ediyorsun?"
+
+**Çünkü öğrendim.**
+
+Şunları öğrendim:
+- Ölçeklenebilir sistemler nasıl inşa edilir
+- Karmaşıklık nasıl soyutlanır
+- Hatalar akıllıca nasıl yönetilir
+- Sistemler nasıl sürdürülebilir kılınır
+- Mimari nasıl düşünülür
+
+2020 sürümü çalışıyordu. Ama bir **çıkmaz sokaktı**.
+
+2025 sürümü bir **temel**. Büyümek için tasarlandı. Uzun ömürlü olsun diye tasarlandı.
+
+---
+
+## 21 Olmanın Gerçekliği
+
+21 yaşındayım. Her yerde hikâyeler görüyorum:
+
+"16 yaşındaki çocuk uygulama yaptı, Ferrari aldı."
+
+"19 yaşında biri 10 milyon dolar yatırım aldı."
+
+"20 yaşındaki biri 50 milyon dolara çıkış yaptı."
+
+Bu arada ben buradayım:
+- 5 yıldır aynı ödeme geçidini inşa ediyorum
+- Birden fazla canlı proje işletiyorum (bazıları aktif, bazıları beta, bazıları lansman öncesi)
+- Hâlâ canlı Kubernetes kurulumlarını optimize ediyorum
+- Hâlâ yeni sürümü ölçeklendiriyorum
+
+Ama mesele şu: eski sürüm mü? Her yıl milyonlarca düzeyinde gerçek finansal hacim işliyor. Birden fazla canlı işletme onu kendi altyapısında çalıştırıyor. Kendi barındırdıkları için her şeyi görmüyorum, ama çalıştığını bilmeye yetecek kadarını görüyorum.
+
+HSRCPay'in ötesinde başka ürünler de inşa ettim. E-ticaret sistemleri. Sosyal platform. Oyun altyapısı. Bazıları başarılı oldu. Bazıları hâlâ yapılıyor. Her proje bana bir şey öğretti. Her biri yaklaşımımın farklı parçalarını doğruladı.
+
+Bu projelerden para kazandım (medya yönetimi, danışmanlık, çeşitli hizmetler). Toplam gelirde ilk milyonu geçtim. Düzenli bir aylık gelirim var. Ama yeni HSRCPay sürümü mü? Bu başka bir hikâye. Yeni mimariden ilk 100K₺'ye ulaşmak için hâlâ çalışıyorum.
+
+**Geç büyüdüm.** Dünyayı görmedim. Mentorum olmadı. Bağlantım olmadı.
+
+Elimde sadece kod vardı. Bir de azim.
+
+Ve o kod, 5 yıl sonra hâlâ çalışıyor, gerçek parayı işliyor.
+
+**Ve bu yeterli.**
+
+---
+
+## Büyük Vizyon ile Küçük Adımlar
+
+Bence **çok büyük** düşünüyorum. Sorun bu.
+
+İnşa etmek istediklerim:
+- Bir veri merkezi
+- Bir yapay zekâ hesaplama ortamı
+- Küresel bir ödeme altyapısı
+- Çoklu veri merkezi orkestrasyonu
+
+Ama daha büyük kazanımları kaçırıyorum:
+- Yeni HSRCPay'i ilk 100K₺'ye ulaştırmak
+- Yeni mimariyi gerçek gelire ölçeklendirmek
+- Altyapı temelini kurmak
+- On yıllar boyunca ayakta kalacak sistemleri yaratmak
+
+Diğer projelerden para kazandım. Düzenli gelirim var. Ama yeni HSRCPay kendini kanıtlamalı. Kendi gelirini üretmeli, yeni mimariyi doğrulamalı ve bu yaklaşımın ölçeklendiğini göstermeli.
+
+**Şimdi yeni sürümü ölçeklendirmem gerekiyor.** Kârlı yapmak. Kendi kendine yetebilir hale getirmek. Sonra altyapıyı kurmak. Sonra yapay zekâ motorunu. Sonra veri merkezini.
+
+Yakında 22 oluyorum. Temel sağlam. Yaklaşım işe yarıyor (bunu eski sürüm kanıtlıyor). Şimdi yeni sürümün ilk 100K₺'sini kazanması gerekiyor.
+
+Asıl iş şimdi başlıyor.
+
+---
+
+## Beş Yılın Bana Öğrettikleri
+
+### 1. Asla Pes Etme (Ama Ne Zaman Yön Değiştireceğini Bil)
+
+HSRCPay'den vazgeçmedim. Ama nasıl inşa ettiğimde **yön değiştirdim**.
+
+Aynı vizyon. Farklı uygulama. Fark bu.
+
+### 2. Derin Kavrayış > Hızlı Öğrenme
+
+Yavaş öğreniyorum. Ama öğrendiğimde **anlıyorum**.
+
+O derin Kubernetes kavrayışı mı? Daha önce hayal bile edemediğim çoklu veri merkezi sistemleri tasarlamamı sağladı.
+
+### 3. Kod Kalitesi Önemli
+
+2020 sürümü çalışıyordu. Ama onu genişletemem. Ölçekleyemem. Sürdüremem.
+
+2025 sürümü mü? **Üzerine her şeyi inşa edebilirim.**
+
+### 4. Azim > Yetenek
+
+En zeki mühendis değilim. En hızlı öğrenen de değilim.
+
+Ama **durmuyorum**. Avantajım da bu.
+
+---
+
+## Kodun Evrimi
+
+Farkı göstereyim:
+
+### 2020: Ödeme Talebi Oluşturma
+
+```php
+$result = FFDatabase::cfun()->insert("payment_requests", [
+    ["price", $_POST["price"]],
+    ["currency_unit", $_POST["currency_unit"]],
+    ["ip_address", $_SERVER["REMOTE_ADDR"]],
+    ["payment_type", "bank"],
+    ["bank_id", $_POST["gate_bank_id"]],
+    ["owner_user_id", AuthController::getUserID()]
+])->run();
+
+Router::Route($return_callback);
+```
+
+Doğrudan veritabanına ekleme. Doğrulama yok. Hata yönetimi yok. Sadece... çalışsın yeter.
+
+### 2025: Ödeme İşleme
+
+```typescript
+async pay(params: TPaymentProviderPayParams): Promise<TPaymentProviderPayResponse> {
+  // Zod şemalarıyla girdiyi doğrula
+  // Idempotency kontrolü yap
+  // Yapılandırmaya göre doğru sağlayıcıya yönlendir
+  // Çok adımlı akışı çalıştır
+  // Hataları akıllıca yönet
+  // Üssel geri çekilmeyle yeniden dene
+  // Yedek sağlayıcıya failover yap
+  // Tip güvenli yanıt döndür
+}
+```
+
+**Her uç durum ele alındı.** **Her hata sınıflandırıldı.** **Her arıza modu düşünüldü.**
+
+---
+
+## Orkestrasyon Motoru
+
+Yeni sürüm sadece API çağrısı yapmıyor. **Orkestre ediyor**:
+
+```yaml
+endpoints:
+  payNonSecure:
+    - id: "payNonSecure"
+      # Adım 1: Yetkilendirme
+    - id: "payNonSecureCapture"
+      # Adım 2: Capture (adım 1 başarılıysa)
+      
+flowConditions:
+  success:
+    - field: "payNonSecure.mapped.response.errCode"
+      operator: "not_exists"
+  failed:
+    - field: "payNonSecure.mapped.response.errCode"
+      operator: "in"
+      values: ["E01", "D01"]
+```
+
+**Çok adımlı akışlar.** **Koşullu çalıştırma.** **Hata eşlemesi.** **Otomatik yeniden deneme.**
+
+5 yıllık öğrenmenin görünümü bu.
+
+---
+
+## Hata Sınıflandırma Sistemi
+
+Eski sürüm: başarısız olursa, başarısız olur.
+
+Yeni sürüm: **akıllı hata sınıflandırması**:
+
+```typescript
+private _classifyFlowError(response: any, step: number): {
+  errorCode: string;
+  isRetryable: boolean;
+  shouldDecline: boolean;
+} {
+  // HTTP durumuna göre
+  if (response.status >= 500) {
+    return { errorCode: "service_unavailable", isRetryable: true, shouldDecline: false };
+  }
+  
+  // İçeriğe göre
+  if (combinedMessage.includes("timeout")) {
+    return { errorCode: "timeout", isRetryable: true, shouldDecline: false };
+  }
+  
+  // İş mantığı
+  if (combinedMessage.includes("insufficient")) {
+    return { errorCode: "declined", isRetryable: false, shouldDecline: true };
+  }
+}
+```
+
+**Ne zaman yeniden deneyeceğini bil.** **Ne zaman failover yapacağını bil.** **Ne zaman reddedeceğini bil.**
+
+Canlı sistemlerde 5 yıl hata ayıklamanın sana öğrettiği bu.
+
+---
+
+## Neden Henüz Bitirmedim
+
+**Yakınım**. Ama bitirmedim.
+
+Mimari sağlam. Kod temiz. Sistem genişletilebilir.
+
+Ama şunlara ihtiyacım var:
+- Daha fazla sağlayıcı entegrasyonu
+- Daha fazla test kapsamı
+- Daha fazla dokümantasyon
+- Daha fazla müşteri
+
+**Ama durmuyorum.**
+
+5 yıldır bunu inşa ediyorum. Bir 5 yıl daha ne olur ki?
+
+---
+
+## Zihniyet
+
+> "20 kere başarısız oldum. 21'incisinde de başarısız olacağım. Ama 22. denemede başaracağım."
+
+Bu sadece bir söz değil. Benim gerçeğim.
+
+Başarısız oldum. Yön değiştirdim. Yeniden inşa ettim.
+
+**Ama hiç durmadım.**
+
+Peki şimdi? Her zamankinden yakınım.
+
+Kod daha iyi. Mimari daha temiz. Vizyon daha net.
+
+**Hazırım.**
+
+---
+
+## Sırada Ne Var
+
+22 oluyorum. Diğer projelerden para kazandım. Toplam gelirde ilk milyonu geçtim. Düzenli aylık gelirim var.
+
+Ama yeni HSRCPay sürümü mü? Asıl zorluk bu. Şunları yapmam gerek:
+- Yeni mimariyi ilk 100K₺'ye ulaştırmak
+- Yapılandırma odaklı yaklaşımın ölçeklendiğini kanıtlamak
+- Modern temelin gerçek gelir üretebildiğini göstermek
+
+Sonra şunları inşa edeceğim:
+- Veri merkezi
+- Yapay zekâ motoru
+- Küresel altyapı
+- En çılgın hayallerimin ötesinde ölçeklenecek sistemler
+
+**Ama önce:** yeni sürümü kârlı yap. **Sonra:** efsane yap.
+
+---
+
+## Özetle
+
+Beş yıl önce bir ödeme geçidi inşa ettim.
+
+Bugün onu yeniden inşa ediyorum.
+
+**Aynı vizyon. Daha iyi uygulama.**
+
+**Aynı azim. Daha fazla tecrübe.**
+
+**Aynı saplantı. Gerçekliğe daha yakın.**
+
+21 yaşındayım. 5 yıldır bunu inşa ediyorum. Henüz bitirmedim.
+
+**Ama yakınım.**
+
+Ve bitirdiğimde? **Koşmaya başla.**
+
+Çünkü seni kovalamayacağım. Sen de dolanıp... benim olduğum yere geleceksin.
+
+---
+
+*Koda bakmak ister misin? [HSRCPay](https://hsrcpay.com) ve [FFramework](https://github.com/hasirciogluhq/fframework) sayfalarına göz at.*
+
+*Uzun ömürlü sistemler inşa etme hakkında soruların mı var? [Konuşalım](/contact).*

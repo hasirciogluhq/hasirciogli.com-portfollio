@@ -1,0 +1,147 @@
+---
+title: "Kubernetes'ten Zor Yoldan Öğrendiğim 5 Ders"
+excerpt: "Production olayları bana herhangi bir eğitimden daha fazlasını öğretti. Gece yarısı hata ayıklama seanslarından sizi kurtaracak kritik Kubernetes derslerini burada topladım."
+seoTitle: "Kubernetes'te Zor Yoldan Öğrenilen 5 Ders: Limitler, Probe'lar, PDB"
+seoDescription: "Production'da yaşanan olaylardan çıkan 5 Kubernetes dersi: kaynak limitleri, readiness ve liveness probe'ları, PDB, network policy, HPA ve izleme."
+coverImage: "/k8s-1.png"
+publishedAt: "2025-01-10"
+tags:
+  - infrastructure
+  - technology
+featured: false
+status: published
+---
+
+Production'da Kubernetes kümeleri yönetmenin birkaç yılı sonunda epey savaş yarası biriktirdim. İşte uykumu kaçıran ama ileride başımı ağrıtmasını önleyen dersler.
+
+## 1. Kaynak Limitleri Opsiyonel Değildir
+
+**Hata**: Bir servisi bellek limiti olmadan deploy ettim. Trafik artışı sırasında kullanılabilir belleğin tamamını tüketti ve node'un tamamını çökertti.
+
+```yaml
+# BUNU YAPMA
+apiVersion: v1
+kind: Pod
+metadata:
+  name: my-app
+spec:
+  containers:
+  - name: app
+    image: my-app:latest
+```
+
+**Çözüm**: Her zaman resource request ve limit tanımlayın.
+
+```yaml
+# BUNU YAP
+resources:
+  requests:
+    memory: "256Mi"
+    cpu: "100m"
+  limits:
+    memory: "512Mi"
+    cpu: "500m"
+```
+
+## 2. Readiness ve Liveness Probe'ları
+
+**Hata**: İki probe için aynı endpoint'i kullanmak, deployment sırasında zincirleme hatalara yol açtı.
+
+**Çözüm**:
+- **Liveness**: Container hayatta mı? (başarısız olursa yeniden başlat)
+- **Readiness**: Trafik almaya hazır mı? (başarısız olursa servisten çıkar)
+
+Bunlar **farklı kontroller** olmalı; ayrıca farklı hata toleranslarına sahip olmalılar.
+
+## 3. PodDisruptionBudget'lar Hayat Kurtarır
+
+Küme yükseltmesi sırasında tüm replikalar aynı anda devre dışı kaldı. PDB'ler minimum erişilebilirliği garanti eder:
+
+```yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: my-app-pdb
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: my-app
+```
+
+## 4. Network Policy'ler Dostunuzdur
+
+**Acı bir uyanış**: Ele geçirilmiş bir servis veritabanımıza doğrudan erişti. Network policy'ler bunu engellerdi.
+
+Önce varsayılan olarak hepsini reddedin, sonra açıkça izin verin:
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api-to-db
+spec:
+  podSelector:
+    matchLabels:
+      app: database
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: api
+```
+
+## 5. Horizontal Pod Autoscaling Metrik İster
+
+Uygun metrikler olmadan HPA işe yaramaz. Bunu Black Friday sırasında öğrendik; manuel ölçeklendirme yetişemedi.
+
+**Gereksinimler**:
+- metrics-server kurun
+- Anlamlı metrikler tanımlayın (sadece CPU değil)
+- İhtiyacınız olmadan önce autoscaling'i test edin
+
+```yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: my-app-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: my-app
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+```
+
+## Bonus: Loglama ve İzleme
+
+Göremediğiniz şeyde hata ayıklayamazsınız. Loglama ve izlemeyi ihtiyacınız olmadan **önce** kurun:
+
+- Merkezi loglama (ELK/Loki)
+- Metrikler (Prometheus)
+- Tracing (Jaeger)
+- Alarmlar (AlertManager)
+
+## Sonuç
+
+Production en iyi öğretmen, ama acı verici olmak zorunda değil. Benim hatalarımdan öğrenin:
+
+1. Kaynak limitlerini koyun
+2. Probe'larınızı anlayın
+3. PDB'lerle koruyun
+4. Network policy'lerle güvence altına alın
+5. HPA ile ölçeklendirin
+
+Sizin de K8s savaş hikâyeleriniz var mı? Yorumlarda anlatın ya da bana ulaşın!
+
+---
+
+*Altyapı üzerine daha fazla derinlemesine inceleme ister misiniz? Service mesh, observability ve maliyet optimizasyonu hakkında yakında gelecek yazılar için takipte kalın.*

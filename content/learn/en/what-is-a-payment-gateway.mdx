@@ -1,0 +1,59 @@
+---
+title: "What is a payment gateway?"
+description: "A payment gateway takes card details from a checkout, passes them securely to the banks, and returns an approval or a decline. Here is how it works, step by step."
+seoTitle: "What Is a Payment Gateway and How Does It Work?"
+publishedAt: "2026-12-22"
+order: 1
+keywords:
+  - payment gateway
+  - payment processing
+  - authorization and capture
+  - 3-D Secure
+faq:
+  - question: "What is the difference between a payment gateway and a payment processor?"
+    answer: "The gateway collects the payment details at checkout and passes them on securely. The processor moves the transaction between the acquiring bank, the card network and the issuing bank. Many companies sell both as one product."
+  - question: "What is the difference between authorization and capture?"
+    answer: "Authorization reserves the amount on the customer's card. Capture tells the bank to actually collect it. They can happen together, or capture can wait until the order ships."
+  - question: "Does an online store need PCI DSS compliance?"
+    answer: "Any business that accepts cards falls under PCI DSS. Using a hosted payment page or hosted fields keeps card numbers off your own servers, which makes the scope much smaller."
+---
+
+A **payment gateway** is the service that takes payment details from a checkout, sends them securely to the banking side, and returns the answer: approved or declined. It is the online counterpart of the card terminal in a shop.
+
+## Who takes part in a card payment
+
+| Party | Role |
+| --- | --- |
+| Customer | Pays with a card |
+| Merchant | Sells the product |
+| Payment gateway | Collects the details and passes the request on |
+| Acquirer | The merchant's bank |
+| Card network | Visa, Mastercard, Troy and others; routes the request |
+| Issuer | The customer's bank; decides |
+
+## What happens when someone clicks "Pay"
+
+1. The customer enters the card details on the checkout page.
+2. The gateway encrypts them and usually swaps the card number for a token.
+3. If needed, the customer confirms the payment with the bank through 3-D Secure.
+4. The request goes through the acquirer and the card network to the issuer.
+5. The issuer checks the balance, limits and fraud signals, then approves or declines.
+6. The answer travels back the same way, and the store shows the result.
+
+## Authorization, capture and settlement
+
+- **Authorization** reserves the amount on the card.
+- **Capture** asks for the reserved amount to be collected.
+- **Settlement** is the later step where the money reaches the merchant's account.
+
+An approved payment is therefore not yet money in the bank. Order systems should track these states separately.
+
+## What to get right when you integrate one
+
+- **Idempotency.** Send a unique key with every payment request, so a retry after a timeout cannot charge the customer twice.
+- **Webhooks.** Treat the signed server-to-server notification as the source of truth, not the browser redirect. Customers close tabs.
+- **Signature checks.** Verify every webhook signature before you change an order.
+- **Reconciliation.** Compare your records with the provider's report regularly. Small differences point to real bugs.
+- **Card data.** Keep card numbers off your servers with hosted fields or a hosted page.
+
+For a closer look at the engineering side, read [Building a Payment Gateway](/blog/building-payment-gateway).

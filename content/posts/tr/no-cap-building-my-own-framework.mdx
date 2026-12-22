@@ -1,0 +1,334 @@
+---
+title: "Yalan Yok: 16 Yaşımda Neden Kendi Framework'ümü Yazdım"
+excerpt: "FFramework'ün gerçek hikayesi: 16 yaşındaki bir gencin Laravel yerine neden kendi PHP framework'ünü yazmaya karar verdiği ve bunun bana sürdürülebilir sistemler hakkında ne öğrettiği."
+coverImage: "/star-logo.jpg"
+publishedAt: "2025-11-01"
+tags:
+  - framework
+  - php
+  - architecture
+  - philosophy
+  - backend
+  - craftsmanship
+  - learning
+featured: false
+status: published
+seoTitle: "16 Yaşımda Neden Kendi Framework'ümü Yazdım"
+seoDescription: "FFramework'ün dürüst hikayesi: Laravel'in sihrini anlamak için yazdığım PHP framework'ü ve bana sistem mimarisi, ölçeklenebilirlik hakkında öğrettikleri."
+enableToc: true
+enableComments: true
+---
+
+Baştan netleştireyim: Burada havalı durmaya ya da dünyayı değiştiren bir framework yazmış bir mucize çocuk olduğum gibi romantize bir hikaye anlatmaya gelmedim.
+
+**Yalan yok.**
+
+FFramework'ü, 16 yaşındayken, param pulu olmadığı için ve Laravel'in ihtiyacım olan şeyi anlamak için fazla sihirli geldiği için yazdım.
+
+Gerçek hikaye bu.
+
+---
+
+## Çözmeye Çalıştığım Gerçek Problem
+
+2020'de bir ödeme geçidi (payment gateway) geliştiriyordum. Oyuncak bir proje değildi. Gerçek para işleyen, 3DS'i yöneten, iadeleri halleden ve biri işlem ortasında internet bağlantısını kaybettiğinde çökmeyen bir ödeme geçidiydi.
+
+Önce Laravel'i denedim. Gerçekten denedim.
+
+Ama olan şu oldu: her duvara çarptığımda framework'ün iç yapısına dalıyordum ve kaputun altında neler olduğunu hiç bilmediğimi fark ediyordum.
+
+**Routing mi?** Sihir.
+
+**Dependency injection mi?** Sihir.
+
+**ORM mi?** Sihir.
+
+Finansal işlemlerle uğraşırken sihir, sahip olmak isteyeceğin son şey.
+
+Ben de biraz takıntılı bir 16 yaşındaki çocuğun yapacağı şeyi yaptım: Laravel'in kaynak koduna baktım. Sonra Symfony'ninkine. Sonra CodeIgniter'ınkine. Ve düşündüm: *"Bunu ben de yazabilirim. Ama her satırını anlayacağım şekilde yazacağım."*
+
+---
+
+## FFramework Aslında Ne?
+
+FFramework bir PHP framework'ü. Hepsi bu. Devrim niteliğinde bir mimari yok. Çığır açan bir desen yok.
+
+Ama bana öğrettikleri şunlar:
+
+### 1. Routing Sihir Değil
+
+```php
+// FFramework router - çok basit
+class Router {
+    private $routes = [];
+    
+    public function get($path, $handler) {
+        $this->routes['GET'][$path] = $handler;
+    }
+    
+    public function dispatch($method, $uri) {
+        if (isset($this->routes[$method][$uri])) {
+            return $this->routes[$method][$uri];
+        }
+        throw new NotFoundException();
+    }
+}
+```
+
+Kendi router'ını yazdığında şunları anlarsın:
+- Route cache'in neden önemli olduğunu
+- Routing'de regex desenlerinin nasıl çalıştığını
+- İki route çakıştığında ne olduğunu
+- Performans için nasıl optimize edeceğini
+
+**Sen ile HTTP isteği arasında soyutlama katmanı yok.** Her şeyi ham haliyle görüyorsun.
+
+### 2. Dependency Injection Aslında... Argüman Geçirmek
+
+```php
+// FFramework container - minimal
+class Container {
+    private $bindings = [];
+    
+    public function bind($abstract, $concrete) {
+        $this->bindings[$abstract] = $concrete;
+    }
+    
+    public function make($abstract) {
+        if (isset($this->bindings[$abstract])) {
+            return new $this->bindings[$abstract]();
+        }
+        return new $abstract();
+    }
+}
+```
+
+O zamanlar buna "dependency injection" demiyordum. Sadece "bağımlılıkları hardcode etmemek" diyordum.
+
+Kendi container'ını yazdığında şunları anlarsın:
+- Singleton'ların neden tehlikeli olabileceğini
+- Circular dependency'lerin nasıl oluştuğunu
+- Factory'leri ne zaman doğrudan instantiation'a tercih etmen gerektiğini
+- Reflection'ın performans maliyetini
+
+### 3. Veritabanı Soyutlaması Seni Düşünmeye Zorluyor
+
+```php
+// FFramework query builder - ORM sihri yok
+class QueryBuilder {
+    private $table;
+    private $wheres = [];
+    
+    public function where($column, $operator, $value) {
+        $this->wheres[] = [$column, $operator, $value];
+        return $this;
+    }
+    
+    public function get() {
+        $sql = "SELECT * FROM {$this->table}";
+        // WHERE koşulunu oluştur...
+        return $this->db->query($sql);
+    }
+}
+```
+
+Active Record yok. Eloquent sihri yok. Sadece sen, SQL ve bunu doğru yazma sorumluluğu.
+
+Bu bana şunları öğretti:
+- Prepared statement'ların gerçekte nasıl çalıştığını
+- N+1 sorgularının neden oluştuğunu
+- Veritabanı sorgularını nasıl optimize edeceğini
+- Transaction'ı ne zaman kullanıp ne zaman kaçınman gerektiğini
+
+---
+
+## Rahatsız Edici Gerçek
+
+FFramework'ü yazmak **6 ay** gece ve hafta sonlarımı aldı.
+
+Aynı sürede şunları yapabilirdim:
+- Laravel'i derinlemesine öğrenmek
+- 3 farklı proje geliştirmek
+- Açık kaynak topluluğuna katkı sunmak
+- Gerçekten para kazandıran bir şey çıkarmak
+
+**Peki neden yaptım?**
+
+Çünkü bir ödeme geçidi yazıyordum ve her satır kodun tam olarak düşündüğüm şeyi yaptığını bilmem gerekiyordu. Umut etmek ya da varsaymak değil, **bilmek**.
+
+Birinin parasını işlerken "muhtemelen çalışıyordur" yetmez.
+
+---
+
+## Bunun Bana Gerçekte Öğrettikleri
+
+### 1. Framework'ler Henüz Yaşamadığın Problemlerin Çözümleridir
+
+Laravel harika. Ama 16 yaşındayken ilk ciddi sistemini kurarken şunlarla henüz karşılaşmamış olursun:
+- 50 farklı middleware katmanına duyulan ihtiyaç
+- Karmaşık kimlik doğrulama şemaları
+- Multi-tenant mimariler
+- Event broadcasting
+
+FFramework basitti çünkü problemlerim basitti. Şunlara ihtiyacım vardı:
+- Routing
+- Veritabanı erişimi
+- Request/response yönetimi
+- Temel güvenlik
+
+**Hepsi bu.** Geri kalan her şey erken optimizasyondu.
+
+### 2. Anlamak > Kullanmak
+
+Artık Laravel'i kullanabiliyorum. Symfony, Express, Django, neyse işte.
+
+Ama fark şu: bir şey bozulduğunda sunucuyu yeniden başlatıp umut etmiyorum. Nereye bakacağımı biliyorum. Stack trace'i anlıyorum. Framework seviyesindeki sorunları debug edebiliyorum.
+
+**Bu güven FFramework'ü yazmaktan geldi.**
+
+### 3. İlk Sistemin Bir Milyon Kullanıcıya Ölçeklenmek Zorunda Değil
+
+FFramework zirvede belki saniyede 100 request karşılıyordu. Bugünün standartlarına göre bu hiçbir şey değil.
+
+Ama o 100 request'i **doğru** karşıladı. Memory leak yapmadı. SQL injection açığı yoktu. Yük altında çökmedi.
+
+**Gerçek kazanım bu.**
+
+---
+
+## Kendi Framework'ünü Yazmanın Gerçek Maliyeti
+
+Dürüst olalım, bunun bana maliyeti neydi:
+
+**Zaman:** Özellik geliştirmeye harcayabileceğim 6 ay
+
+**Fırsat:** React, Docker, Kubernetes'i daha erken öğrenebilirdim
+
+**İzolasyon:** Açık kaynak topluluğuna katkıda bulunmadım
+
+**Bakım:** Hataları kendim düzeltmek zorunda kaldım, topluluk desteği yoktu
+
+**Ama şunu kazandım:**
+
+**Web framework'lerinin gerçekte nasıl çalıştığına dair derin bir anlayış**
+
+**Herhangi bir PHP uygulamasında hata ayıklama güveni**
+
+**Diğer framework'leri öğrenmeyi önemsiz hale getiren bir temel**
+
+**Sıfırdan sistem kurabildiğimi gösteren bir portfolyo parçası**
+
+---
+
+## Bunu Neden Şimdi Paylaşıyorum
+
+Kendi framework'ünü yazmalısın demiyorum. **Muhtemelen yazmamalısın.**
+
+Ama şunu diyorum: **kritik bir şey inşa ediyorsan, araçlarını anla.**
+
+Laravel kullanıyorsan kaynak kodunu oku. React kullanıyorsan virtual DOM'u anla. Kubernetes kullanıyorsan etcd'nin nasıl çalıştığını anla.
+
+**Araçları sadece kullanma. Anla.**
+
+---
+
+## Bugün Framework
+
+FFramework hâlâ GitHub'da: [github.com/hasirciogluhq/fframework](https://github.com/hasirciogluhq/fframework)
+
+Bakımı yapılmıyor. Yeni projeler için production'a hazır değil. 16 yaşındaki bilgimin bir zaman kapsülü.
+
+Ama çalışıyor. Gerçek ödemeler işledi. Gerçek trafiği karşıladı. Bugün inşa ettiğim şeyi yapmak için ihtiyacım olan her şeyi bana öğretti.
+
+---
+
+## Şu An Ne İnşa Ediyorum
+
+2025'e hızlıca geçelim. [HSRCPay](https://hsrcpay.com) inşa ediyorum. Bu bir ödeme geçidi ve şunlar:
+
+- **Provider'dan bağımsız** (config odaklı mimari)
+- **Type-safe** (TypeScript + Zod şemaları)
+- **Orkestre edilmiş** (çok adımlı ödeme akışları)
+- **Gözlemlenebilir** (her işlem loglanıyor ve izleniyor)
+
+Artık FFramework kullanmıyorum. Modern araçlar kullanıyorum.
+
+Ama aldığım her mimari karar, o 6 ayın bana kazandırdığı bilgiyle şekilleniyor.
+
+**Her aracı neden seçtiğimi anlıyorum.**
+
+**Trade-off'ları anlıyorum.**
+
+**Bir şeyler bozulduğunda ne olacağını anlıyorum.**
+
+---
+
+## Ödeme Sistemleriyle Bağlantı
+
+Mesele şu: FFramework sadece bir öğrenme egzersizi değildi. İlk ödeme geçidimin **temeli**ydi.
+
+2020'de FFramework ile inşa ettiğim o ödeme geçidi gerçek para işledi. 3DS akışlarını yönetti. İadeleri halletti. Çalıştı.
+
+Ve bugün hâlâ çalışıyor. Production'da. Her yıl, kendi sistemlerini bağımsız olarak barındıran birden fazla merchant üzerinden milyonlarca değerinde gerçek finansal hacim işliyor.
+
+Evet, bunu ben inşa ettim.
+
+Ama sınırları vardı:
+- Hardcode edilmiş provider entegrasyonları
+- Soyutlama katmanı yok
+- Manuel hata yönetimi
+- Sınırlı ölçeklenebilirlik
+
+**İşte bu yüzden şimdi yeniden inşa ediyorum.**
+
+Yeni HSRCPay, FFramework'ten öğrendiğim her şeyi modern bir mimariye uygulanmış hâlde kullanıyor:
+- Config odaklı provider sistemi
+- Type-safe TypeScript
+- Modüler, birleştirilebilir bileşenler
+- Akıllı hata sınıflandırması
+- Çok adımlı orkestrasyon motoru
+
+**Aynı vizyon. Daha sağlam bir temel.**
+
+---
+
+## Özetle
+
+FFramework'ü yazmak akıllıca bir hamle değildi. O dönem benim için **gerekli bir hamleydi.**
+
+Sistemlerin sıfırdan nasıl çalıştığını anlamam gerekiyordu. HTTP isteklerini işleyen, veritabanı bağlantılarını yöneten ve iş mantığını çalıştıran kodu görmem gerekiyordu.
+
+**Soyutlama katmanı yok. Sihir yok. Sadece kod.**
+
+Ve o temel (web uygulamalarının gerçekte nasıl çalıştığına dair derin anlayış), bugün karmaşık sistemleri güvenle kurmamı sağlıyor.
+
+---
+
+## Bu Senin İçin Ne Anlama Geliyor
+
+Kendi framework'ünü yazman gerekmiyor. Ama şunları yapmalısın:
+
+1. **Kullandığın framework'lerin kaynak kodunu oku**
+2. **Soyutlamalara uzanmadan önce temelleri anla**
+3. **Karmaşık sistemleri anlamak için basit sürümlerini yaz**
+4. **Bir şey bozulduğunda sihre şüpheyle bak**
+
+Amaç her şeyi sıfırdan yazmak değil.
+
+**Amaç, üzerine inşa ettiğin şeyi anlamak.**
+
+---
+
+## Son Düşünce
+
+Şu an 21 yaşındayım. 5 yıldır sistem kuruyorum.
+
+Ve hâlâ o 6 ayı düşünüyorum. En iyi framework olduğu için değil, araçların kullanıcısı olmaktan çıkıp sistemlerin inşacısı olduğum an olduğu için.
+
+**Bu değişim her şeyi değiştiriyor.**
+
+---
+
+*Kodu görmek ister misin? [GitHub'daki FFramework'e](https://github.com/hasirciogluhq/fframework) göz at. Çok güzel değil ama dürüst.*
+
+*Sıfırdan sistem kurmak hakkında sorun mu var? [Konuşalım](/contact).*

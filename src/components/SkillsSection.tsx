@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
+import { useTranslations } from "next-intl"
 import skillsData from "@/data/skills.json"
 import { HomeSection } from "@/components/home/HomeSection"
 import { Reveal } from "@/components/motion/Reveal"
@@ -22,6 +23,7 @@ const categories = [
 ] as const
 
 export const SkillsSection = () => {
+  const t = useTranslations("home.skills")
   const [active, setActive] = useState<(typeof categories)[number] | "All">("All")
 
   const columns = useMemo(() => {
@@ -43,16 +45,16 @@ export const SkillsSection = () => {
         className="text-[11px] font-medium uppercase tracking-[0.28em] text-[var(--link-primary)]"
         style={{ fontFamily: "var(--font-newsreader), Georgia, serif" }}
       >
-        The stack
+        {t("kicker")}
       </p>
       <h2
         className="mt-3 text-[1.85rem] font-light leading-[1.05] text-foreground"
         style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}
       >
-        Tools I actually ship with.
+        {t("title")}
       </h2>
 
-      <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1" role="group" aria-label="Skill categories">
+      <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1" role="group" aria-label={t("group")}>
         {(["All", ...categories] as const).map((category) => {
           const on = active === category
           return (
@@ -64,7 +66,7 @@ export const SkillsSection = () => {
               className={`text-[13px] ${on ? "font-semibold text-foreground" : "font-normal text-[var(--text-secondary)]"}`}
               style={{ fontFamily: "var(--font-newsreader), Georgia, serif" }}
             >
-              {category}
+              {t(`categories.${category}`)}
             </button>
           )
         })}
@@ -84,7 +86,7 @@ export const SkillsSection = () => {
                       className={`mb-1 text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--text-secondary)] ${index === 0 ? "" : "mt-3"}`}
                       style={{ fontFamily: "var(--font-newsreader), Georgia, serif" }}
                     >
-                      {row.category}
+                      {t(`categories.${row.category}`)}
                     </p>
                   ) : null}
                   <p

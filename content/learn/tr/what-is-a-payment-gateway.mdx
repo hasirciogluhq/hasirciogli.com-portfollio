@@ -1,0 +1,59 @@
+---
+title: "Ödeme geçidi (payment gateway) nedir?"
+description: "Ödeme geçidi, ödeme sayfasındaki kart bilgisini güvenle bankalara iletir ve onay ya da ret yanıtını döndürür. Adım adım nasıl çalıştığını burada bulabilirsin."
+seoTitle: "Ödeme Geçidi (Payment Gateway) Nedir, Nasıl Çalışır?"
+publishedAt: "2026-12-22"
+order: 1
+keywords:
+  - ödeme geçidi
+  - payment gateway
+  - sanal pos
+  - 3D Secure
+faq:
+  - question: "Ödeme geçidi ile sanal POS aynı şey mi?"
+    answer: "Tam olarak değil. Sanal POS, bankanın iş yerine verdiği internetten kart kabul etme hizmetidir. Ödeme geçidi ise ödeme bilgisini toplayıp bankaya ileten katmandır ve arkasında bir ya da birden fazla sanal POS çalıştırabilir."
+  - question: "Provizyon ile tahsilat arasındaki fark nedir?"
+    answer: "Provizyon, tutarı müşterinin kartında ayırır. Tahsilat ise ayrılan tutarın gerçekten çekilmesini ister. İkisi aynı anda yapılabilir ya da tahsilat, sipariş kargoya verilene kadar bekletilebilir."
+  - question: "Online mağazanın PCI DSS uyumlu olması gerekir mi?"
+    answer: "Kart kabul eden her işletme PCI DSS kapsamına girer. Sağlayıcının barındırdığı ödeme sayfasını ya da form alanlarını kullanırsan kart numaraları kendi sunucularına uğramaz ve kapsam ciddi şekilde küçülür."
+---
+
+**Ödeme geçidi**, ödeme sayfasındaki bilgileri alıp güvenle banka tarafına ileten ve yanıtı geri getiren hizmettir: onaylandı ya da reddedildi. Mağazadaki POS cihazının internetteki karşılığıdır.
+
+## Bir kart ödemesinde kimler yer alır
+
+| Taraf | Görevi |
+| --- | --- |
+| Müşteri | Kartıyla öder |
+| İş yeri | Ürünü satar |
+| Ödeme geçidi | Bilgiyi toplar, isteği iletir |
+| Üye iş yeri bankası (acquirer) | İş yerinin bankası |
+| Kart şeması | Visa, Mastercard, Troy ve diğerleri; isteği yönlendirir |
+| Kartı veren banka (issuer) | Müşterinin bankası; kararı verir |
+
+## "Öde" düğmesine basınca ne olur
+
+1. Müşteri kart bilgilerini ödeme sayfasına girer.
+2. Ödeme geçidi bilgiyi şifreler ve çoğu zaman kart numarasını bir token ile değiştirir.
+3. Gerekiyorsa müşteri ödemeyi 3D Secure ile bankasında doğrular.
+4. İstek, üye iş yeri bankası ve kart şeması üzerinden kartı veren bankaya gider.
+5. Banka bakiyeyi, limitleri ve dolandırıcılık sinyallerini kontrol eder; onaylar ya da reddeder.
+6. Yanıt aynı yoldan geri döner ve mağaza sonucu gösterir.
+
+## Provizyon, tahsilat ve mutabakat
+
+- **Provizyon**, tutarı kartta ayırır.
+- **Tahsilat**, ayrılan tutarın çekilmesini ister.
+- **Hesaba geçiş**, paranın daha sonra iş yerinin hesabına ulaştığı adımdır.
+
+Yani onaylanan bir ödeme, henüz hesabına geçmiş para değildir. Sipariş sistemi bu durumları ayrı ayrı takip etmelidir.
+
+## Entegrasyonda doğru yapılması gerekenler
+
+- **Idempotency.** Her ödeme isteğiyle benzersiz bir anahtar gönder; zaman aşımından sonraki tekrar deneme müşteriden iki kez para çekemesin.
+- **Webhook.** Tarayıcı yönlendirmesini değil, imzalı sunucu bildirimini esas al. Müşteri sekmeyi kapatabilir.
+- **İmza kontrolü.** Siparişi değiştirmeden önce her webhook imzasını doğrula.
+- **Mutabakat.** Kendi kayıtlarını sağlayıcının raporuyla düzenli karşılaştır. Küçük farklar gerçek hatalara işaret eder.
+- **Kart verisi.** Sağlayıcının barındırdığı alanları ya da sayfayı kullan, kart numaralarını sunucularından uzak tut.
+
+İşin mühendislik tarafı için [ödeme geçidi geliştirme yazısını](/blog/building-payment-gateway) oku.

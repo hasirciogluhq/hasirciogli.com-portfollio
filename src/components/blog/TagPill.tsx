@@ -1,7 +1,8 @@
 "use client"
 
 import { cn } from "@/lib/utils"
-import Link from "next/link"
+import { useTranslations } from "next-intl"
+import { Link } from "@/i18n/navigation"
 
 interface TagPillProps {
   title: string
@@ -56,7 +57,8 @@ export function TagPill({
   clickable = true,
   className,
 }: TagPillProps) {
-  const surface = pillSurfaceClass[color] ?? pillSurfaceClass.blue
+  const t = useTranslations("blog")
+  const surface =pillSurfaceClass[color] ?? pillSurfaceClass.blue
 
   const baseStyles = cn(
     "pill-surface backdrop-blur-sm",
@@ -78,7 +80,7 @@ export function TagPill({
 
   if (clickable) {
     return (
-      <Link href={`/blog/tag/${slug}`} className={baseStyles} aria-label={`View posts tagged with ${title}`}>
+      <Link href={`/blog/tag/${slug}`} className={baseStyles} aria-label={t("viewTag", { tag: title })}>
         {content}
       </Link>
     )

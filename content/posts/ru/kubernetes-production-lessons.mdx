@@ -1,0 +1,147 @@
+---
+title: "5 уроков Kubernetes, которые я выучил на собственном горьком опыте"
+excerpt: "Инциденты в production научили меня большему, чем любые туториалы. Вот ключевые уроки Kubernetes, которые избавят вас от ночной отладки."
+seoTitle: "5 уроков Kubernetes из production: лимиты, пробы, PDB"
+seoDescription: "Пять уроков Kubernetes из реальных инцидентов в production: лимиты ресурсов, readiness и liveness пробы, PDB, network policy, HPA и мониторинг."
+coverImage: "/k8s-1.png"
+publishedAt: "2025-01-10"
+tags:
+  - infrastructure
+  - technology
+featured: false
+status: published
+---
+
+Несколько лет управляя кластерами Kubernetes в production, я накопил немало боевых шрамов. Вот уроки, которые стоили мне сна, но сэкономили много головной боли в будущем.
+
+## 1. Лимиты ресурсов — не опция
+
+**Ошибка**: я задеплоил сервис без лимитов памяти. Во время всплеска трафика он занял всю доступную память и уронил весь node.
+
+```yaml
+# НЕ ДЕЛАЙТЕ ТАК
+apiVersion: v1
+kind: Pod
+metadata:
+  name: my-app
+spec:
+  containers:
+  - name: app
+    image: my-app:latest
+```
+
+**Решение**: всегда задавайте resource requests и limits.
+
+```yaml
+# ДЕЛАЙТЕ ТАК
+resources:
+  requests:
+    memory: "256Mi"
+    cpu: "100m"
+  limits:
+    memory: "512Mi"
+    cpu: "500m"
+```
+
+## 2. Readiness и liveness probes
+
+**Ошибка**: использование одного и того же эндпоинта для обеих проб привело к каскадным сбоям во время деплоя.
+
+**Решение**:
+- **Liveness**: контейнер жив? (перезапустить, если проверка не проходит)
+- **Readiness**: может ли он принимать трафик? (убрать из сервиса, если проверка не проходит)
+
+Это должны быть **разные проверки** с разными допусками на сбой.
+
+## 3. PodDisruptionBudget спасают
+
+Во время обновления кластера все реплики упали одновременно. PDB гарантируют минимальную доступность:
+
+```yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: my-app-pdb
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: my-app
+```
+
+## 4. Network policies — ваши союзники
+
+**Тревожный звонок**: скомпрометированный сервис получил прямой доступ к нашей базе данных. Network policies это предотвратили бы.
+
+Сначала запретите всё по умолчанию, затем явно разрешите нужное:
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api-to-db
+spec:
+  podSelector:
+    matchLabels:
+      app: database
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: api
+```
+
+## 5. Horizontal Pod Autoscaling нуждается в метриках
+
+HPA без нормальных метрик бесполезен. Мы поняли это в Black Friday, когда ручное масштабирование оказалось слишком медленным.
+
+**Требуется**:
+- Установить metrics-server
+- Определить осмысленные метрики (не только CPU)
+- Протестировать autoscaling до того, как он понадобится
+
+```yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: my-app-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: my-app
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+```
+
+## Бонус: логирование и мониторинг
+
+Нельзя отладить то, что не видишь. Настройте логирование и мониторинг **до** того, как они понадобятся:
+
+- Централизованное логирование (ELK/Loki)
+- Метрики (Prometheus)
+- Трассировка (Jaeger)
+- Алерты (AlertManager)
+
+## Заключение
+
+Production — лучший учитель, но он не обязан быть болезненным. Учитесь на моих ошибках:
+
+1. Задавайте лимиты ресурсов
+2. Понимайте свои probes
+3. Защищайте через PDB
+4. Закрывайте network policies
+5. Масштабируйте через HPA
+
+Есть свои истории из K8s? Расскажите в комментариях или напишите мне!
+
+---
+
+*Хотите больше разборов инфраструктуры? Подписывайтесь: скоро будут статьи о service mesh, observability и оптимизации расходов.*

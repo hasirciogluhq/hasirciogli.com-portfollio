@@ -1,59 +1,40 @@
-import { MetadataRoute } from "next"
-import { getAllPosts, getAllTags, getAllAuthors } from "@/lib/blog"
-import { getSiteUrl } from "@/lib/sitemap-config"
+import type { MetadataRoute } from "next"
+import { routing } from "@/i18n/routing"
+import { getAllAuthors, getAllTags, getPostBySlug, getTagLocales, MIN_POSTS_FOR_INDEXED_TAG } from "@/lib/blog"
+import { getEntryLocales, getSlugs } from "@/lib/content"
+import { sitemapEntries } from "@/lib/seo"
 
-/**
- * Blog-only URLs: posts, tags, authors, and blog index pages.
- * Core routes live in /sitemap.xml.
- */
+/** Blog-only URLs: index, posts, tags and authors. Other pages are in /sitemap.xml. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = getSiteUrl()
-  const now = new Date()
+  const entries: MetadataRoute.Sitemap = []
+  let newest = ""
 
-  const [posts, tags, authors] = await Promise.all([
-    getAllPosts(),
-    getAllTags(),
-    getAllAuthors(),
-  ])
+  const postSlugs = new Set(routing.locales.flatMap((locale) => getSlugs("posts", locale)))
+  for (const slug of postSlugs) {
+    const locales = getEntryLocales("posts", slug)
+    if (locales.length === 0) continue
+    const post = (await getPostBySlug(slug, locales[0]))!
+    const lastModified = post.updatedAt || post.publishedAt
+    if (lastModified > newest) newest = lastModified
+    entries.push(...sitemapEntries(`/blog/${slug}`, { locales, lastModified }))
+  }
 
-  const blogPosts: MetadataRoute.Sitemap = posts
-    .filter((post) => post.status === "published")
-    .map((post) => ({
-      url: `${baseUrl}/blog/${post.slug}`,
-      lastModified: new Date(post.publishedAt),
-      changeFrequency: "monthly" as const,
-      priority: post.featured ? 0.9 : 0.7,
-    }))
+  const tagSlugs = new Set<string>()
+  for (const locale of routing.locales) {
+    for (const tag of await getAllTags(locale)) tagSlugs.add(tag.slug)
+  }
+  for (const slug of tagSlugs) {
+    const locales = await getTagLocales(slug, MIN_POSTS_FOR_INDEXED_TAG)
+    entries.push(...sitemapEntries(`/blog/tag/${slug}`, { locales }))
+  }
 
-  const tagUrls: MetadataRoute.Sitemap = tags.map((tag) => ({
-    url: `${baseUrl}/blog/tag/${tag.slug}`,
-    lastModified: now,
-    changeFrequency: "weekly" as const,
-    priority: 0.6,
-  }))
-
-  const authorUrls: MetadataRoute.Sitemap = authors.map((author) => ({
-    url: `${baseUrl}/blog/author/${author.slug}`,
-    lastModified: now,
-    changeFrequency: "monthly" as const,
-    priority: 0.65,
-  }))
+  for (const author of await getAllAuthors(routing.defaultLocale)) {
+    entries.push(...sitemapEntries(`/blog/author/${author.slug}`))
+  }
 
   return [
-    {
-      url: `${baseUrl}/blog`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.85,
-    },
-    {
-      url: `${baseUrl}/blog/tags`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.7,
-    },
-    ...blogPosts,
-    ...tagUrls,
-    ...authorUrls,
+    ...sitemapEntries("/blog", newest ? { lastModified: newest } : {}),
+    ...sitemapEntries("/blog/tags"),
+    ...entries,
   ]
 }

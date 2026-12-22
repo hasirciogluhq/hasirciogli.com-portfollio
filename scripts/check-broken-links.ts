@@ -30,6 +30,7 @@ const existingPages = new Set([
   '/case-studies',
   '/blog',
   '/blog/tags',
+  '/learn',
   '/mustafa-hasircioglu-kimdir',
   // Dynamic routes (patterns)
   '/blog/[slug]',
@@ -42,6 +43,7 @@ const searchDirs = [
   'src/components',
   'src/app',
   'content/posts',
+  'content/learn',
 ]
 
 // File extensions to check
@@ -85,6 +87,11 @@ function isValidPage(href: string): boolean {
   if (cleanHref.startsWith('/blog/author/')) {
     return true // Author page
   }
+
+  if (cleanHref.startsWith('/learn/')) {
+    return fs.existsSync(path.join('content', 'learn', 'en', `${cleanHref.slice('/learn/'.length)}.mdx`)) ||
+      fs.existsSync(path.join('content', 'learn', 'tr', `${cleanHref.slice('/learn/'.length)}.mdx`))
+  }
   
   return false
 }
@@ -107,7 +114,7 @@ function extractHrefs(filePath: string, content: string): LinkReference[] {
         const href = match[1]
         
         // Skip if empty or just a hash
-        if (!href || href === '#' || href.startsWith('#')) {
+        if (!href || href === '#' || href.startsWith('#') || href.includes('${')) {
           continue
         }
         

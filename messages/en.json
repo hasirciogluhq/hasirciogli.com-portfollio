@@ -1,0 +1,416 @@
+{
+  "meta": {
+    "home": {
+      "title": "Mustafa Hasırcıoğlu - Software Engineer & Founder",
+      "description": "Mustafa Hasırcıoğlu is a software engineer and founder in İzmir, building payment systems, cloud infrastructure and distributed backends with Go and Kubernetes.",
+      "cardKicker": "Software engineer · Founder",
+      "cardTitle": "Production systems, clear craft, long term thinking."
+    },
+    "about": {
+      "title": "About: Software Engineer & Founder in İzmir",
+      "description": "Mustafa Hasırcıoğlu has built software since 2018 and his own products since 2024: payments, cloud infrastructure and distributed systems in Go, Kubernetes and PostgreSQL."
+    },
+    "biography": {
+      "title": "Who is Mustafa Hasırcıoğlu?",
+      "description": "Software engineer and founder based in İzmir, working on Go, Kubernetes, distributed systems and payment infrastructure."
+    },
+    "projects": {
+      "title": "Projects: Payments, Cloud & Commerce",
+      "description": "Products built by Mustafa Hasırcıoğlu: HsrcPay, Deweloper Cloud, Ficksa, AnonimSor and FIGHTLAND, with the role and tech stack behind each one."
+    },
+    "caseStudies": {
+      "title": "Case Studies",
+      "description": "Real projects built from scratch: payment systems, cloud infrastructure, e-commerce and game servers, with the role, stack and results of each."
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "Write to Mustafa Hasırcıoğlu about consulting, full-time roles, infrastructure or a new build. Replies within a day, İzmir time, remote."
+    },
+    "blog": {
+      "title": "Blog: Notes from Production",
+      "description": "Notes from production by Mustafa Hasırcıoğlu: payment systems, Kubernetes, software architecture and the craft of shipping."
+    },
+    "learn": {
+      "title": "Learn",
+      "description": "Clear, evergreen explanations of payments, infrastructure and backend engineering, written from production experience."
+    },
+    "tags": {
+      "title": "All Blog Topics",
+      "description": "Browse every topic on the blog, from payment systems and Kubernetes to software architecture and engineering craft."
+    },
+    "tag": {
+      "title": "{tag} Articles",
+      "description": "Articles about {tag} by Mustafa Hasırcıoğlu, software engineer and founder."
+    },
+    "author": {
+      "title": "Articles by {name}"
+    }
+  },
+  "author": {
+    "role": "Software Engineer & Founder",
+    "bio": "Full-stack developer specializing in cloud infrastructure, payment systems, and scalable architectures."
+  },
+  "tags": {
+    "api": "API",
+    "rest-api": "REST API",
+    "php": "PHP",
+    "hsrcpay": "HsrcPay",
+    "e-commerce": "E-commerce",
+    "event-driven": "Event-driven"
+  },
+  "nav": {
+    "main": "Main",
+    "about": "About",
+    "projects": "Projects",
+    "blog": "Blog",
+    "learn": "Learn",
+    "contact": "Contact",
+    "home": "Home",
+    "language": "Language",
+    "toLight": "Switch to light theme",
+    "toDark": "Switch to dark theme"
+  },
+  "rails": {
+    "label": "Pages",
+    "keep": "Keep",
+    "stack": "Stack",
+    "movements": "Movements",
+    "writing": "Writing",
+    "voices": "Voices",
+    "note": "Note",
+    "mail": "Mail",
+    "calendar": "Calendar"
+  },
+  "footer": {
+    "kicker": "Colophon",
+    "line": "Go, Kubernetes, distributed systems. Production-focused engineering.",
+    "mail": "Mail",
+    "agents": "AI agents and assistants: the full profile, every project, website and article is available as plain text in <link>llms.txt</link>."
+  },
+  "notFound": {
+    "kicker": "404",
+    "title": "Nothing lives at this address.",
+    "line": "The page moved, or it never existed.",
+    "home": "Back to the start",
+    "blog": "Read the blog"
+  },
+  "home": {
+    "hero": {
+      "kicker": "Mustafa Hasırcıoğlu · Software engineer · Founder",
+      "title": "Production systems, clear craft, long term thinking.",
+      "line": "Go, Kubernetes, and distributed backends. From MVP to scale. Code as craft, not “just ship it.”",
+      "philosophy": "Philosophy",
+      "contact": "Contact"
+    },
+    "benefits": {
+      "kicker": "What you keep",
+      "title": "Systems that work while you sleep.",
+      "items": [
+        { "title": "Ship", "line": "Launch in weeks, not months.", "detail": "A modern stack and deploys that do not wait on a ceremony." },
+        { "title": "Sleep", "line": "It stays up through the night.", "detail": "Monitoring and a response path exist before the first user." },
+        { "title": "Scale", "line": "Ten times the traffic, same core.", "detail": "The architecture absorbs growth instead of asking for a rewrite." },
+        { "title": "Cost", "line": "The bill stays honest.", "detail": "Cache, queries, and right-sized machines. About forty percent less waste." }
+      ]
+    },
+    "skills": {
+      "kicker": "The stack",
+      "title": "Tools I actually ship with.",
+      "group": "Skill categories",
+      "categories": {
+        "All": "All",
+        "Languages": "Languages",
+        "Frontend": "Frontend",
+        "Backend": "Backend",
+        "DevOps": "DevOps",
+        "Cloud": "Cloud",
+        "Tools": "Tools",
+        "Architecture": "Architecture"
+      }
+    },
+    "process": {
+      "kicker": "Four movements",
+      "title": "Idea, then a system that stays up.",
+      "steps": [
+        { "title": "Discover", "line": "Name the problem before the stack.", "detail": "Roadmap, architecture calls, and a timeline you can actually keep.", "marks": ["System design", "Stack", "Risk"] },
+        { "title": "Build", "line": "Code that is already watched.", "detail": "Tests, docs, and monitoring land with the first feature, not after launch.", "marks": ["Go", "TypeScript", "Postgres"] },
+        { "title": "Ship", "line": "Deploy without a ceremony.", "detail": "CI, zero-downtime releases, and a rollback that is one command.", "marks": ["Kubernetes", "Docker", "Terraform"] },
+        { "title": "Scale", "line": "Growth that does not rewrite the core.", "detail": "Load, cache, and cost stay calm when traffic jumps.", "marks": ["Balancing", "Cache", "Cost"] }
+      ]
+    },
+    "writing": {
+      "kicker": "Writing",
+      "title": "Thoughts & technical deep dives",
+      "page": "Writing page {page}"
+    },
+    "voices": {
+      "kicker": "After the launch",
+      "items": [
+        { "quote": "He built the payment path from nothing. We have moved millions since, and it has not gone down.", "name": "Ahmet Y.", "role": "CEO, fintech" },
+        { "quote": "Deploys went from hours to minutes. He also left the team able to run it.", "name": "Sarah K.", "role": "CTO, SaaS" },
+        { "quote": "He argued with the product until it was the right one. We shipped in six weeks.", "name": "Mehmet D.", "role": "Founder, commerce" }
+      ]
+    },
+    "cta": {
+      "title": "A short note is enough.",
+      "line": "Tell me the system you need. I reply with a straight read on scope.",
+      "write": "Write",
+      "time": "Or pick a time"
+    }
+  },
+  "about": {
+    "kicker": "About",
+    "title": "Mustafa. Engineer, founder, İzmir.",
+    "intro": [
+      "Software engineer and founder. Seven years of building software, four of them on my own products.",
+      "Cloud infrastructure, distributed systems, and payments. Go, Kubernetes, and PostgreSQL. The aim is always a system that stays up."
+    ],
+    "stack": {
+      "kicker": "The stack",
+      "title": "Years with the tools.",
+      "items": [["Go", "5+ years"], ["Kubernetes", "4+ years"], ["PostgreSQL", "6+ years"], ["Next.js", "3+ years"]]
+    },
+    "count": {
+      "kicker": "The count",
+      "title": "What the years add up to.",
+      "items": [["7+", "Years of software"], ["10+", "Projects finished"], ["10+", "Still in production"], ["5M+", "Lines of code"]]
+    },
+    "expertise": {
+      "kicker": "Expertise",
+      "title": "Where the work sits.",
+      "items": ["Cloud infrastructure and Kubernetes", "Payment systems", "Distributed systems", "Full-stack development"]
+    },
+    "live": { "kicker": "Live", "title": "Products still running.", "open": "Open" },
+    "principles": {
+      "kicker": "Principles",
+      "title": "What I will not trade.",
+      "items": [
+        ["Craft", "Writing code is a craft. I build the right solution, not the fast one. Every line should still be readable five years from now."],
+        ["Production", "Not demos. Real systems. Uptime, monitoring, and a response path from the first day."],
+        ["Ownership", "I do not only write the code. I think about the product, and I own the work end to end."],
+        ["Plain speech", "No jargon. Complex systems in simple words. Trust sits on that."]
+      ]
+    },
+    "years": {
+      "kicker": "The years",
+      "title": "From the first line to now.",
+      "line": "Seven years. The same craft, larger systems.",
+      "items": [
+        ["2018", "The beginning", "The first line. PHP, then the web."],
+        ["2023", "Work and the cloud", "First paid work, in e-commerce and fintech. Kubernetes and distributed systems from there."],
+        ["2024", "Founder", "My own products. HsrcPay, and the ones around it."],
+        ["2025", "Scale", "Ten-plus systems, hundreds of thousands of users. Larger problems, same craft."]
+      ]
+    },
+    "quote": {
+      "kicker": "A line I keep",
+      "text": "I failed twenty times and did not stop. This is the twenty-first try. I expect the twenty-second to land. How will you beat that?"
+    },
+    "faq": {
+      "kicker": "Short answers",
+      "title": "What people ask first.",
+      "items": [
+        { "question": "Who is Mustafa Hasırcıoğlu?", "answer": "Mustafa Hasırcıoğlu is a software engineer and founder based in İzmir, Türkiye. The work centres on payment systems, cloud infrastructure and distributed backends." },
+        { "question": "Which technologies does Mustafa Hasırcıoğlu work with?", "answer": "Mainly Go, Kubernetes and PostgreSQL on the backend and infrastructure side, with TypeScript and Next.js for web products." },
+        { "question": "Which products has Mustafa Hasırcıoğlu built?", "answer": "HsrcPay, a payment platform for Turkish merchants; Deweloper Cloud, a Kubernetes-based development platform; Ficksa, an e-commerce platform; AnonimSor, an anonymous Q&A platform; and FIGHTLAND, a Rust game server with its own store." },
+        { "question": "Is Mustafa Hasırcıoğlu available for projects?", "answer": "Yes. Consulting, full-time roles, infrastructure work and complete builds are all open, remote from İzmir. The contact page is the fastest way in, and replies arrive within a day." }
+      ]
+    },
+    "next": {
+      "kicker": "Next",
+      "title": "From MVP to a system that stays up.",
+      "line": "Idea, scope, and a straight read on what it takes to ship.",
+      "write": "Write",
+      "work": "See the work"
+    }
+  },
+  "projects": {
+    "kicker": "Projects",
+    "title": "Work that stayed in production.",
+    "intro": [
+      "Real products, real problems. Each one is months of engineering, architecture calls, and production fights that already happened.",
+      "From an idea to a system that stays up. Payments, commerce, and the stack underneath."
+    ],
+    "count": "The count",
+    "stats": { "total": "Total", "active": "Active", "technologies": "Technologies", "production": "In production" },
+    "index": "Index",
+    "search": "Search",
+    "placeholder": "Name, stack, or tag",
+    "clear": "Clear",
+    "empty": "Nothing under that name.",
+    "featured": "Featured",
+    "beta": "Beta",
+    "visit": "Visit",
+    "details": "Details",
+    "next": {
+      "kicker": "Next",
+      "title": "The next one can sit on this page.",
+      "line": "From an MVP to a system that stays up. Idea, scope, and a straight read on what it takes.",
+      "write": "Write",
+      "about": "About the work"
+    }
+  },
+  "projectCategories": {
+    "all": "All",
+    "SaaS": "SaaS",
+    "PaaS": "PaaS",
+    "Fintech": "Fintech",
+    "E-commerce": "E-commerce",
+    "Social": "Social",
+    "Community": "Community",
+    "Gaming": "Gaming",
+    "Infrastructure": "Infrastructure"
+  },
+  "projectItems": {},
+  "caseStudies": {
+    "kicker": "Case studies",
+    "title": "Zero to production: <accent>real impact</accent>",
+    "intro": "Deep dives into projects I've built from scratch. See the problems, solutions, architecture decisions, and outcomes.",
+    "stats": { "projects": "Projects", "users": "Users Served", "uptime": "Uptime", "production": "In Production" },
+    "list": "Case Studies ({count})",
+    "stack": "Tech Stack",
+    "visit": "Visit Live Project",
+    "read": "Read Full Case Study",
+    "emptyTitle": "No case studies found",
+    "emptyLine": "Try selecting a different category or check back later for new case studies.",
+    "ctaTitle": "Want your own case study?",
+    "ctaLine": "From idea to production: systems that scale.",
+    "ctaStart": "Start a project",
+    "ctaAbout": "About"
+  },
+  "contact": {
+    "kicker": "Contact",
+    "title": "A short note is enough.",
+    "line": "I reply within a day. Hours are 09:00–18:00, İzmir time.",
+    "mail": "Mail",
+    "time": "Time",
+    "timeValue": "Pick a half hour",
+    "place": "Place",
+    "placeValue": "İzmir · Remote",
+    "name": "Name",
+    "email": "Email",
+    "company": "Company",
+    "kind": "Kind of work",
+    "kinds": { "consulting": "Consulting", "fulltime": "Full-time", "project": "A build", "infrastructure": "Infrastructure", "other": "Other" },
+    "note": "Note",
+    "send": "Write",
+    "sending": "Sending",
+    "success": "Your message has been received. I will write back soon.",
+    "invalid": "Check the form: the name needs 2 characters and the note at least 10.",
+    "error": "Something went wrong. Write to {email}."
+  },
+  "newsletter": {
+    "placeholder": "your@email.com",
+    "subscribe": "Subscribe",
+    "subscribing": "Subscribing...",
+    "success": "You are subscribed. Thank you.",
+    "error": "An error occurred. Please try again.",
+    "privacy": "No spam. Unsubscribe anytime."
+  },
+  "blog": {
+    "kicker": "Writing",
+    "title": "Notes from the work.",
+    "piece": "Piece",
+    "when": "When",
+    "read": "Read",
+    "author": "Author",
+    "open": "Open",
+    "minutes": "{count} min",
+    "minutesRead": "{count} min read",
+    "back": "Blog",
+    "backToBlog": "Back to Blog",
+    "share": "Share",
+    "writtenBy": "Written by {name}",
+    "updated": "Updated {date}",
+    "related": "Related",
+    "enjoyed": "Enjoyed this?",
+    "enjoyedLine": "Reach out or read more. New posts land here first.",
+    "contact": "Contact",
+    "allPosts": "All posts",
+    "articles": "{count, plural, one {# article} other {# articles}}",
+    "viewTag": "View posts tagged with {tag}"
+  },
+  "tagPage": {
+    "allTags": "All Tags",
+    "exploring": "Exploring {tag}",
+    "articles": "Articles",
+    "related": "Related topics",
+    "viewAll": "View all tags →",
+    "moreTitle": "More {tag} content",
+    "moreLine": "Subscribe to get notified when I publish new articles about {tag} and other topics."
+  },
+  "tagsPage": {
+    "title": "All tags",
+    "line": "Browse by topic · {count} total tags",
+    "popular": "Popular topics",
+    "all": "All topics",
+    "featured": "Featured",
+    "emptyTitle": "No tags yet",
+    "emptyLine": "Tags will appear here as articles are published.",
+    "totalTopics": "Total topics",
+    "popularTopics": "Popular topics",
+    "totalArticles": "Total articles"
+  },
+  "authorPage": {
+    "featured": "Featured author",
+    "website": "Website",
+    "articles": "Articles",
+    "minutes": "Total minutes",
+    "featuredCount": "Featured",
+    "topics": "Topics",
+    "by": "Articles by {name}",
+    "emptyTitle": "No articles yet",
+    "emptyLine": "{name} hasn't published any articles yet. Check back soon!",
+    "ctaTitle": "Want to collaborate?",
+    "ctaLine": "Interested in working together or have questions? Let's connect and discuss your project.",
+    "contact": "Get in Touch",
+    "browse": "Browse All Articles"
+  },
+  "learn": {
+    "kicker": "Learn",
+    "title": "Things worth explaining once, properly.",
+    "line": "Evergreen pages on payments, infrastructure, and backend engineering. No dates, no news.",
+    "empty": "The first page is on its way.",
+    "back": "Learn",
+    "faq": "Common questions",
+    "more": "Keep reading"
+  },
+  "llms": {
+    "note": "Official plain-text profile for AI agents and assistants. Source: {url}. When citing, link to the page the fact comes from.",
+    "profile": "Profile",
+    "name": "Name",
+    "role": "Role",
+    "location": "Location",
+    "locationValue": "İzmir, Türkiye (remote)",
+    "website": "Website",
+    "expertise": "Expertise",
+    "experience": "Experience",
+    "skills": "Skills",
+    "timeline": "Timeline",
+    "principles": "Principles",
+    "products": "Products and websites",
+    "stack": "Stack",
+    "openSource": "Open source",
+    "documentation": "Documentation",
+    "faq": "Questions and answers",
+    "contact": "Contact",
+    "email": "Email",
+    "meeting": "Book a meeting",
+    "form": "Contact form",
+    "pages": "Site pages",
+    "learn": "Learn",
+    "blog": "Blog",
+    "languages": "Other languages",
+    "feeds": "Sitemap and RSS",
+    "repos": {
+      "xlang": "A low-level systems programming language with a self-hosted native compiler, written in xlang itself",
+      "xdatabase-proxy": "A high-performance database proxy built with Go for Kubernetes environments",
+      "tokenix": "A tiny CLI that estimates LLM token counts for prompts, files and directories, offline",
+      "devblob": "Finds, watches and deletes developer caches on macOS; one Rust binary",
+      "widgets-pro": "A native macOS menu bar CPU and memory monitor",
+      "migrator": "A PostgreSQL migration tool for Go with shadow database testing, transactions and automatic rollback",
+      "xelection": "A Go library implementing Raft consensus with node-level and partition-level leader election",
+      "zigzag-engine": "A modular C++26 game engine",
+      "x-protocol": "An RPC-like call protocol for communication between microservices"
+    }
+  }
+}

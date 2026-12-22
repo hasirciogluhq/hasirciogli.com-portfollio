@@ -1,28 +1,14 @@
 "use client"
 
 import { motion } from "framer-motion"
+import { useTranslations } from "next-intl"
 import { HomeSection } from "@/components/home/HomeSection"
 
-const voices = [
-  {
-    quote:
-      "He built the payment path from nothing. We have moved millions since, and it has not gone down.",
-    name: "Ahmet Y.",
-    role: "CEO, fintech",
-  },
-  {
-    quote: "Deploys went from hours to minutes. He also left the team able to run it.",
-    name: "Sarah K.",
-    role: "CTO, SaaS",
-  },
-  {
-    quote: "He argued with the product until it was the right one. We shipped in six weeks.",
-    name: "Mehmet D.",
-    role: "Founder, commerce",
-  },
-]
+type Voice = { quote: string; name: string; role: string }
 
 export const TestimonialsSection = () => {
+  const t = useTranslations("home.voices")
+  const voices = t.raw("items") as Voice[]
   return (
     <HomeSection embedded measure={false} id="voices" sectionClassName="home-grid-testimonials">
       <div className="grid w-full gap-10 md:grid-cols-2 md:items-start md:gap-16">
@@ -31,7 +17,7 @@ export const TestimonialsSection = () => {
           className="text-[13px] font-medium uppercase tracking-[0.22em] text-[var(--text-secondary)]"
           style={{ fontFamily: "var(--font-newsreader), Georgia, serif" }}
         >
-          After the launch
+          {t("kicker")}
         </p>
         <motion.blockquote
           initial={{ opacity: 0, y: 8 }}

@@ -1,11 +1,14 @@
 "use client"
 
 import { sendGAEvent } from "@next/third-parties/google"
-import Link from "next/link"
+import { useTranslations } from "next-intl"
 import { HomeSection } from "@/components/home/HomeSection"
 import { Reveal } from "@/components/motion/Reveal"
+import { Link } from "@/i18n/navigation"
+import { CONTACT_EMAIL } from "@/lib/site"
 
 export const CTASection = () => {
+  const t = useTranslations("home.cta")
   const track = (label: string) => {
     sendGAEvent("event", "cta_click", { category: "conversion", label })
   }
@@ -18,13 +21,13 @@ export const CTASection = () => {
             className="max-w-md text-[2rem] font-light leading-[1.05] text-foreground sm:text-[2.5rem]"
             style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}
           >
-            A short note is enough.
+            {t("title")}
           </h2>
           <p
             className="mt-3 max-w-sm text-[17px] italic text-[var(--text-secondary)]"
             style={{ fontFamily: "var(--font-newsreader), Georgia, serif" }}
           >
-            Tell me the system you need. I reply with a straight read on scope.
+            {t("line")}
           </p>
         </Reveal>
         <Reveal variant="fade" delay={0.06} className="flex flex-col items-start gap-2 sm:items-end">
@@ -33,15 +36,15 @@ export const CTASection = () => {
             onClick={() => track("contact")}
             className="ui-btn-primary"
           >
-            Write
+            {t("write")}
           </Link>
           <a
-            href="mailto:mustafa@hasirciogluhq.com"
+            href={`mailto:${CONTACT_EMAIL}`}
             onClick={() => track("email")}
             className="text-[15px] text-[var(--link-primary)]"
             style={{ fontFamily: "var(--font-newsreader), Georgia, serif" }}
           >
-            mustafa@hasirciogluhq.com
+            {CONTACT_EMAIL}
           </a>
           <a
             href="https://calendly.com/hasircioglu"
@@ -51,7 +54,7 @@ export const CTASection = () => {
             className="text-[13px] uppercase tracking-[0.16em] text-[var(--text-secondary)]"
             style={{ fontFamily: "var(--font-newsreader), Georgia, serif" }}
           >
-            Or pick a time
+            {t("time")}
           </a>
         </Reveal>
       </div>

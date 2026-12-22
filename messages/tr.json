@@ -1,0 +1,467 @@
+{
+  "meta": {
+    "home": {
+      "title": "Mustafa Hasırcıoğlu - Yazılım Mühendisi & Kurucu",
+      "description": "Mustafa Hasırcıoğlu, İzmir'de yaşayan yazılım mühendisi ve kurucu. Go ve Kubernetes ile ödeme sistemleri, bulut altyapısı ve dağıtık backend'ler geliştiriyor.",
+      "cardKicker": "Yazılım mühendisi · Kurucu",
+      "cardTitle": "Ayakta kalan sistemler, temiz işçilik, uzun vadeli düşünce."
+    },
+    "about": {
+      "title": "Hakkında: İzmir'de Yazılım Mühendisi ve Kurucu",
+      "description": "Mustafa Hasırcıoğlu 2018'den beri yazılım, 2024'ten beri kendi ürünlerini geliştiriyor: Go, Kubernetes ve PostgreSQL ile ödeme, bulut altyapısı ve dağıtık sistemler."
+    },
+    "biography": {
+      "title": "Mustafa Hasırcıoğlu Kimdir?",
+      "description": "Mustafa Hasırcıoğlu, İzmir'de yaşayan yazılım mühendisi ve kurucu. Go, Kubernetes, dağıtık sistemler ve ödeme altyapıları üzerine çalışıyor."
+    },
+    "projects": {
+      "title": "Projeler: Ödeme, Bulut ve E-ticaret",
+      "description": "Mustafa Hasırcıoğlu'nun geliştirdiği ürünler: HsrcPay, Deweloper Cloud, Ficksa, AnonimSor ve FIGHTLAND. Her birinin arkasındaki rol ve teknolojiler."
+    },
+    "caseStudies": {
+      "title": "Vaka Çalışmaları",
+      "description": "Sıfırdan kurulan gerçek projeler: ödeme sistemleri, bulut altyapısı, e-ticaret ve oyun sunucuları. Her birinin rolü, teknolojileri ve sonuçları."
+    },
+    "contact": {
+      "title": "İletişim",
+      "description": "Danışmanlık, tam zamanlı iş, altyapı veya yeni bir proje için Mustafa Hasırcıoğlu'na yaz. Bir gün içinde yanıt, İzmir saati, uzaktan."
+    },
+    "blog": {
+      "title": "Blog: Canlı Sistem Notları",
+      "description": "Mustafa Hasırcıoğlu'ndan canlı sistem notları: ödeme sistemleri, Kubernetes, yazılım mimarisi ve ürün çıkarma zanaatı."
+    },
+    "learn": {
+      "title": "Öğren",
+      "description": "Ödeme sistemleri, altyapı ve backend mühendisliği üzerine, canlı sistem deneyimiyle yazılmış açık ve kalıcı anlatımlar."
+    },
+    "tags": {
+      "title": "Tüm Blog Konuları",
+      "description": "Ödeme sistemleri ve Kubernetes'ten yazılım mimarisine ve mühendislik zanaatına kadar blogdaki tüm konular."
+    },
+    "tag": {
+      "title": "{tag} Yazıları",
+      "description": "Yazılım mühendisi ve kurucu Mustafa Hasırcıoğlu'ndan {tag} konulu yazılar."
+    },
+    "author": {
+      "title": "{name} Yazıları"
+    }
+  },
+  "author": {
+    "role": "Yazılım Mühendisi & Kurucu",
+    "bio": "Bulut altyapısı, ödeme sistemleri ve ölçeklenebilir mimariler üzerine uzmanlaşmış full-stack geliştirici."
+  },
+  "tags": {
+    "api": "API",
+    "rest-api": "REST API",
+    "php": "PHP",
+    "hsrcpay": "HsrcPay",
+    "infrastructure": "Altyapı",
+    "product": "Ürün",
+    "design": "Tasarım",
+    "business": "İş",
+    "career": "Kariyer",
+    "technology": "Teknoloji",
+    "payment-infrastructure": "Ödeme altyapısı",
+    "payment-systems": "Ödeme sistemleri",
+    "payment-gateway": "Ödeme geçidi",
+    "gateway-lifecycle": "Gateway yaşam döngüsü",
+    "event-driven": "Event-driven",
+    "developer-experience": "Geliştirici deneyimi",
+    "security": "Güvenlik",
+    "webhooks": "Webhook",
+    "e-commerce": "E-ticaret",
+    "philosophy": "Felsefe",
+    "clean-code": "Temiz kod",
+    "architecture": "Mimari",
+    "craftsmanship": "Zanaat",
+    "software-engineering": "Yazılım mühendisliği",
+    "journey": "Yolculuk",
+    "persistence": "Azim",
+    "learning": "Öğrenme"
+  },
+  "nav": {
+    "main": "Ana menü",
+    "about": "Hakkında",
+    "projects": "Projeler",
+    "blog": "Blog",
+    "learn": "Öğren",
+    "contact": "İletişim",
+    "home": "Ana sayfa",
+    "language": "Dil",
+    "toLight": "Açık temaya geç",
+    "toDark": "Koyu temaya geç"
+  },
+  "rails": {
+    "label": "Sayfalar",
+    "keep": "Kazanım",
+    "stack": "Teknoloji",
+    "movements": "Süreç",
+    "writing": "Yazılar",
+    "voices": "Yorumlar",
+    "note": "Not",
+    "mail": "E-posta",
+    "calendar": "Takvim"
+  },
+  "footer": {
+    "kicker": "Künye",
+    "line": "Go, Kubernetes, dağıtık sistemler. Canlı ortam odaklı mühendislik.",
+    "mail": "E-posta",
+    "agents": "Yapay zekâ ajanları ve asistanları için: tüm profil, projeler, web siteleri ve yazılar düz metin olarak <link>llms.txt</link> dosyasında."
+  },
+  "notFound": {
+    "kicker": "404",
+    "title": "Bu adreste bir şey yok.",
+    "line": "Sayfa taşındı ya da hiç var olmadı.",
+    "home": "Başa dön",
+    "blog": "Blogu oku"
+  },
+  "home": {
+    "hero": {
+      "kicker": "Mustafa Hasırcıoğlu · Yazılım mühendisi · Kurucu",
+      "title": "Ayakta kalan sistemler, temiz işçilik, uzun vadeli düşünce.",
+      "line": "Go, Kubernetes ve dağıtık backend'ler. MVP'den ölçeğe. Kod bir zanaattır, “çıksın gitsin” işi değil.",
+      "philosophy": "Felsefe",
+      "contact": "İletişim"
+    },
+    "benefits": {
+      "kicker": "Elinde kalan",
+      "title": "Sen uyurken çalışan sistemler.",
+      "items": [
+        { "title": "Çıkar", "line": "Aylar değil, haftalar içinde yayında.", "detail": "Modern bir teknoloji yığını ve tören beklemeyen deploy'lar." },
+        { "title": "Uyu", "line": "Gece boyunca ayakta kalır.", "detail": "İzleme ve müdahale planı ilk kullanıcıdan önce hazırdır." },
+        { "title": "Ölçekle", "line": "On kat trafik, aynı çekirdek.", "detail": "Mimari büyümeyi taşır, baştan yazılmayı istemez." },
+        { "title": "Maliyet", "line": "Fatura dürüst kalır.", "detail": "Önbellek, sorgular ve doğru boyutta makineler. Yaklaşık yüzde kırk daha az israf." }
+      ]
+    },
+    "skills": {
+      "kicker": "Teknolojiler",
+      "title": "Gerçekten ürün çıkardığım araçlar.",
+      "group": "Yetenek kategorileri",
+      "categories": {
+        "All": "Tümü",
+        "Languages": "Diller",
+        "Frontend": "Frontend",
+        "Backend": "Backend",
+        "DevOps": "DevOps",
+        "Cloud": "Bulut",
+        "Tools": "Araçlar",
+        "Architecture": "Mimari"
+      }
+    },
+    "process": {
+      "kicker": "Dört adım",
+      "title": "Önce fikir, sonra ayakta kalan bir sistem.",
+      "steps": [
+        { "title": "Keşfet", "line": "Teknolojiden önce problemi adlandır.", "detail": "Yol haritası, mimari kararlar ve gerçekten tutulabilecek bir takvim.", "marks": ["Sistem tasarımı", "Teknoloji", "Risk"] },
+        { "title": "Geliştir", "line": "Baştan izlenen kod.", "detail": "Testler, dokümanlar ve izleme ilk özellikle birlikte gelir, yayından sonra değil.", "marks": ["Go", "TypeScript", "Postgres"] },
+        { "title": "Yayınla", "line": "Törensiz deploy.", "detail": "CI, kesintisiz sürümler ve tek komutla geri alma.", "marks": ["Kubernetes", "Docker", "Terraform"] },
+        { "title": "Ölçekle", "line": "Çekirdeği baştan yazdırmayan büyüme.", "detail": "Trafik sıçradığında yük, önbellek ve maliyet sakin kalır.", "marks": ["Yük dengeleme", "Önbellek", "Maliyet"] }
+      ]
+    },
+    "writing": {
+      "kicker": "Yazılar",
+      "title": "Düşünceler ve teknik derinlemesine yazılar",
+      "page": "Yazılar, sayfa {page}"
+    },
+    "voices": {
+      "kicker": "Yayından sonra",
+      "items": [
+        { "quote": "Ödeme altyapısını sıfırdan kurdu. O günden beri milyonlar geçirdik, bir kez bile çökmedi.", "name": "Ahmet Y.", "role": "CEO, fintech" },
+        { "quote": "Deploy'lar saatlerden dakikalara indi. Üstelik ekibi sistemi kendi yürütebilecek halde bıraktı.", "name": "Sarah K.", "role": "CTO, SaaS" },
+        { "quote": "Doğru ürün olana kadar ürünle tartıştı. Altı haftada yayına çıktık.", "name": "Mehmet D.", "role": "Kurucu, e-ticaret" }
+      ]
+    },
+    "cta": {
+      "title": "Kısa bir not yeter.",
+      "line": "İhtiyacın olan sistemi anlat. Kapsam hakkında net bir değerlendirmeyle dönerim.",
+      "write": "Yaz",
+      "time": "Ya da bir saat seç"
+    }
+  },
+  "about": {
+    "kicker": "Hakkında",
+    "title": "Mustafa. Mühendis, kurucu, İzmir.",
+    "intro": [
+      "Yazılım mühendisi ve kurucu. Yedi yıldır yazılım geliştiriyorum, dört yılı kendi ürünlerimde.",
+      "Bulut altyapısı, dağıtık sistemler ve ödemeler. Go, Kubernetes ve PostgreSQL. Hedef hep aynı: ayakta kalan bir sistem."
+    ],
+    "stack": {
+      "kicker": "Teknolojiler",
+      "title": "Araçlarla geçen yıllar.",
+      "items": [["Go", "5+ yıl"], ["Kubernetes", "4+ yıl"], ["PostgreSQL", "6+ yıl"], ["Next.js", "3+ yıl"]]
+    },
+    "count": {
+      "kicker": "Sayılar",
+      "title": "Yılların toplamı.",
+      "items": [["7+", "Yıl yazılım"], ["10+", "Biten proje"], ["10+", "Hâlâ yayında"], ["5M+", "Satır kod"]]
+    },
+    "expertise": {
+      "kicker": "Uzmanlık",
+      "title": "İşin durduğu yer.",
+      "items": ["Bulut altyapısı ve Kubernetes", "Ödeme sistemleri", "Dağıtık sistemler", "Full-stack geliştirme"]
+    },
+    "live": { "kicker": "Yayında", "title": "Hâlâ çalışan ürünler.", "open": "Aç" },
+    "principles": {
+      "kicker": "İlkeler",
+      "title": "Taviz vermediklerim.",
+      "items": [
+        ["Zanaat", "Kod yazmak bir zanaattır. Hızlı olanı değil, doğru çözümü kurarım. Her satır beş yıl sonra da okunabilmeli."],
+        ["Canlı ortam", "Demo değil, gerçek sistemler. İlk günden itibaren uptime, izleme ve müdahale planı."],
+        ["Sahiplenme", "Sadece kod yazmam. Ürünü düşünür, işi uçtan uca sahiplenirim."],
+        ["Açık dil", "Jargon yok. Karmaşık sistemler, basit kelimeler. Güven bunun üzerine kurulur."]
+      ]
+    },
+    "years": {
+      "kicker": "Yıllar",
+      "title": "İlk satırdan bugüne.",
+      "line": "Yedi yıl. Aynı zanaat, daha büyük sistemler.",
+      "items": [
+        ["2018", "Başlangıç", "İlk satır. Önce PHP, sonra web."],
+        ["2023", "İş ve bulut", "E-ticaret ve fintech'te ilk ücretli işler. Oradan Kubernetes ve dağıtık sistemlere."],
+        ["2024", "Kurucu", "Kendi ürünlerim. HsrcPay ve çevresindekiler."],
+        ["2025", "Ölçek", "Ondan fazla sistem, yüz binlerce kullanıcı. Daha büyük problemler, aynı zanaat."]
+      ]
+    },
+    "quote": {
+      "kicker": "Sakladığım bir söz",
+      "text": "Yirmi kez başarısız oldum ve durmadım. Bu yirmi birinci deneme. Yirmi ikincinin tutmasını bekliyorum. Bunu nasıl yeneceksin?"
+    },
+    "faq": {
+      "kicker": "Kısa cevaplar",
+      "title": "İlk sorulanlar.",
+      "items": [
+        { "question": "Mustafa Hasırcıoğlu kimdir?", "answer": "Mustafa Hasırcıoğlu, İzmir'de yaşayan bir yazılım mühendisi ve kurucudur. Ödeme sistemleri, bulut altyapısı ve dağıtık backend'ler üzerine çalışır." },
+        { "question": "Mustafa Hasırcıoğlu hangi teknolojilerle çalışıyor?", "answer": "Backend ve altyapı tarafında ağırlıklı olarak Go, Kubernetes ve PostgreSQL; web ürünlerinde TypeScript ve Next.js." },
+        { "question": "Mustafa Hasırcıoğlu hangi ürünleri geliştirdi?", "answer": "Türkiye'deki işletmeler için ödeme platformu HsrcPay, Kubernetes tabanlı geliştirme platformu Deweloper Cloud, e-ticaret platformu Ficksa, anonim soru-cevap platformu AnonimSor ve kendi mağazası olan Rust oyun sunucusu FIGHTLAND." },
+        { "question": "Mustafa Hasırcıoğlu yeni projelere açık mı?", "answer": "Evet. Danışmanlık, tam zamanlı roller, altyapı işleri ve uçtan uca projeler için İzmir'den uzaktan çalışır. En hızlı yol iletişim sayfasıdır; yanıt bir gün içinde gelir." }
+      ]
+    },
+    "next": {
+      "kicker": "Sırada",
+      "title": "MVP'den ayakta kalan bir sisteme.",
+      "line": "Fikir, kapsam ve yayına çıkmak için gerekenlere dair net bir değerlendirme.",
+      "write": "Yaz",
+      "work": "İşlere bak"
+    }
+  },
+  "projects": {
+    "kicker": "Projeler",
+    "title": "Yayında kalan işler.",
+    "intro": [
+      "Gerçek ürünler, gerçek problemler. Her biri aylar süren mühendislik, mimari kararlar ve çoktan verilmiş canlı ortam mücadeleleri.",
+      "Bir fikirden ayakta kalan bir sisteme. Ödemeler, e-ticaret ve altındaki teknoloji."
+    ],
+    "count": "Sayılar",
+    "stats": { "total": "Toplam", "active": "Aktif", "technologies": "Teknoloji", "production": "Yayında" },
+    "index": "Dizin",
+    "search": "Ara",
+    "placeholder": "İsim, teknoloji veya etiket",
+    "clear": "Temizle",
+    "empty": "Bu isimde bir şey yok.",
+    "featured": "Öne çıkan",
+    "beta": "Beta",
+    "visit": "Ziyaret et",
+    "details": "Detaylar",
+    "next": {
+      "kicker": "Sırada",
+      "title": "Bir sonraki bu sayfada olabilir.",
+      "line": "MVP'den ayakta kalan bir sisteme. Fikir, kapsam ve gerekenlere dair net bir değerlendirme.",
+      "write": "Yaz",
+      "about": "İşin hikâyesi"
+    }
+  },
+  "projectCategories": {
+    "all": "Tümü",
+    "SaaS": "SaaS",
+    "PaaS": "PaaS",
+    "Fintech": "Fintech",
+    "E-commerce": "E-ticaret",
+    "Social": "Sosyal",
+    "Community": "Topluluk",
+    "Gaming": "Oyun",
+    "Infrastructure": "Altyapı"
+  },
+  "projectItems": {
+    "deweloper-cloud": {
+      "description": "Kubernetes orkestrasyonlu, bulut tabanlı geliştirme platformu",
+      "longDescription": "Modern geliştirme ekipleri için tasarlanmış kapsamlı bir bulut altyapı platformu. Otomatik deploy, ölçeklenebilir altyapı ve gelişmiş izleme sunar.",
+      "role": "Kurucu & Baş Mühendis",
+      "metric": "Aktif küme"
+    },
+    "hsrcpay": {
+      "description": "Türkiye'deki işletmeler için anında ödeme aktarımlı ödeme platformu",
+      "longDescription": "Türkiye pazarı için özel olarak geliştirilmiş modern bir ödeme geçidi. Yüksek hacimli işlemleri gerçek zamanlı işler ve kapsamlı dolandırıcılık tespiti yapar.",
+      "role": "Kurucu & Backend Lideri",
+      "metric": "İşlem/ay"
+    },
+    "anonimsor": {
+      "description": "Gerçek zamanlı mesajlaşmalı anonim soru-cevap platformu",
+      "longDescription": "Yerleşik moderasyon ve gerçek zamanlı bildirimlerle anonim soru ve cevaplara imkân tanıyan sosyal platform.",
+      "role": "Kurucu & Full-Stack Geliştirici"
+    },
+    "fightland": {
+      "description": "Premium mağazası ve tam ekonomi yönetimi olan özel Rust oyun sunucusu",
+      "longDescription": "Ayrıcalık paketleri, oyun para birimi ve sunucu araçları içeren kapsamlı premium mağazaya sahip özel Rust oyun sunucusu. Sorunsuz oyuncu deneyimi ve otomatik ödeme için modern web teknolojileriyle geliştirildi.",
+      "role": "Kurucu & Full-Stack Geliştirici",
+      "metric": "Premium ürün"
+    },
+    "ficksa": {
+      "description": "Gelişmiş stok yönetimli e-ticaret platformu",
+      "longDescription": "Gerçek zamanlı stok takibi, otomatik sipariş işleme ve kapsamlı analitik sunan modern e-ticaret çözümü.",
+      "role": "Kurucu & Backend Geliştirici",
+      "metric": "Sipariş/ay"
+    }
+  },
+  "caseStudies": {
+    "kicker": "Vaka çalışmaları",
+    "title": "Sıfırdan canlıya: <accent>gerçek etki</accent>",
+    "intro": "Sıfırdan kurduğum projelere derinlemesine bakış. Problemler, çözümler, mimari kararlar ve sonuçlar.",
+    "stats": { "projects": "Proje", "users": "Ulaşılan Kullanıcı", "uptime": "Uptime", "production": "Yayında" },
+    "list": "Vaka Çalışmaları ({count})",
+    "stack": "Teknolojiler",
+    "visit": "Canlı Projeyi Ziyaret Et",
+    "read": "Tüm Vaka Çalışmasını Oku",
+    "emptyTitle": "Vaka çalışması bulunamadı",
+    "emptyLine": "Başka bir kategori seç ya da yeni vaka çalışmaları için sonra tekrar bak.",
+    "ctaTitle": "Kendi vaka çalışmanı ister misin?",
+    "ctaLine": "Fikirden canlıya: ölçeklenen sistemler.",
+    "ctaStart": "Proje başlat",
+    "ctaAbout": "Hakkında"
+  },
+  "contact": {
+    "kicker": "İletişim",
+    "title": "Kısa bir not yeter.",
+    "line": "Bir gün içinde dönerim. Çalışma saatleri 09:00–18:00, İzmir saati.",
+    "mail": "E-posta",
+    "time": "Zaman",
+    "timeValue": "Yarım saat seç",
+    "place": "Yer",
+    "placeValue": "İzmir · Uzaktan",
+    "name": "İsim",
+    "email": "E-posta",
+    "company": "Şirket",
+    "kind": "İşin türü",
+    "kinds": { "consulting": "Danışmanlık", "fulltime": "Tam zamanlı", "project": "Proje", "infrastructure": "Altyapı", "other": "Diğer" },
+    "note": "Not",
+    "send": "Yaz",
+    "sending": "Gönderiliyor",
+    "success": "Mesajın ulaştı. Yakında yazacağım.",
+    "invalid": "Formu kontrol et: isim en az 2, not en az 10 karakter olmalı.",
+    "error": "Bir şeyler ters gitti. {email} adresine yaz."
+  },
+  "newsletter": {
+    "placeholder": "sen@eposta.com",
+    "subscribe": "Abone ol",
+    "subscribing": "Kaydediliyor...",
+    "success": "Abone oldun. Teşekkürler.",
+    "error": "Bir hata oluştu. Lütfen tekrar dene.",
+    "privacy": "Spam yok. İstediğin an ayrılabilirsin."
+  },
+  "blog": {
+    "kicker": "Yazılar",
+    "title": "İşin içinden notlar.",
+    "piece": "Yazı",
+    "when": "Tarih",
+    "read": "Süre",
+    "author": "Yazar",
+    "open": "Aç",
+    "minutes": "{count} dk",
+    "minutesRead": "{count} dk okuma",
+    "back": "Blog",
+    "backToBlog": "Bloga dön",
+    "share": "Paylaş",
+    "writtenBy": "Yazan: {name}",
+    "updated": "Güncellendi: {date}",
+    "related": "İlgili yazılar",
+    "enjoyed": "Beğendin mi?",
+    "enjoyedLine": "Bana yaz ya da okumaya devam et. Yeni yazılar önce burada.",
+    "contact": "İletişim",
+    "allPosts": "Tüm yazılar",
+    "articles": "{count} yazı",
+    "viewTag": "{tag} etiketli yazıları gör"
+  },
+  "tagPage": {
+    "allTags": "Tüm etiketler",
+    "exploring": "Konu: {tag}",
+    "articles": "Yazılar",
+    "related": "İlgili konular",
+    "viewAll": "Tüm etiketleri gör →",
+    "moreTitle": "Daha fazla: {tag}",
+    "moreLine": "{tag} ve diğer konularda yeni yazı yayınladığımda haber almak için abone ol."
+  },
+  "tagsPage": {
+    "title": "Tüm etiketler",
+    "line": "Konuya göre gez · toplam {count} etiket",
+    "popular": "Popüler konular",
+    "all": "Tüm konular",
+    "featured": "Öne çıkan",
+    "emptyTitle": "Henüz etiket yok",
+    "emptyLine": "Yazılar yayınlandıkça etiketler burada görünecek.",
+    "totalTopics": "Toplam konu",
+    "popularTopics": "Popüler konu",
+    "totalArticles": "Toplam yazı"
+  },
+  "authorPage": {
+    "featured": "Öne çıkan yazar",
+    "website": "Web sitesi",
+    "articles": "Yazı",
+    "minutes": "Toplam dakika",
+    "featuredCount": "Öne çıkan",
+    "topics": "Konu",
+    "by": "{name} yazıları",
+    "emptyTitle": "Henüz yazı yok",
+    "emptyLine": "{name} henüz yazı yayınlamadı. Yakında tekrar bak!",
+    "ctaTitle": "Birlikte çalışalım mı?",
+    "ctaLine": "Birlikte çalışmak istiyor ya da soruların mı var? Yaz, projeni konuşalım.",
+    "contact": "İletişime geç",
+    "browse": "Tüm yazılara bak"
+  },
+  "learn": {
+    "kicker": "Öğren",
+    "title": "Bir kez, düzgünce anlatılmaya değer şeyler.",
+    "line": "Ödeme sistemleri, altyapı ve backend mühendisliği üzerine kalıcı sayfalar. Tarih yok, haber yok.",
+    "empty": "İlk sayfa yolda.",
+    "back": "Öğren",
+    "faq": "Sık sorulanlar",
+    "more": "Okumaya devam et"
+  },
+  "llms": {
+    "note": "Yapay zekâ ajanları ve asistanları için resmi düz metin profil. Kaynak: {url}. Alıntı yaparken bilginin geldiği sayfaya bağlantı ver.",
+    "profile": "Profil",
+    "name": "İsim",
+    "role": "Rol",
+    "location": "Konum",
+    "locationValue": "İzmir, Türkiye (uzaktan)",
+    "website": "Web sitesi",
+    "expertise": "Uzmanlık",
+    "experience": "Deneyim",
+    "skills": "Yetenekler",
+    "timeline": "Zaman çizelgesi",
+    "principles": "İlkeler",
+    "products": "Ürünler ve web siteleri",
+    "stack": "Teknolojiler",
+    "openSource": "Açık kaynak",
+    "documentation": "Dokümantasyon",
+    "faq": "Sorular ve cevaplar",
+    "contact": "İletişim",
+    "email": "E-posta",
+    "meeting": "Görüşme ayarla",
+    "form": "İletişim formu",
+    "pages": "Site sayfaları",
+    "learn": "Öğren",
+    "blog": "Blog",
+    "languages": "Diğer diller",
+    "feeds": "Site haritası ve RSS",
+    "repos": {
+      "xlang": "Derleyicisi yine xlang ile yazılmış, düşük seviyeli bir sistem programlama dili",
+      "xdatabase-proxy": "Kubernetes ortamları için Go ile yazılmış yüksek performanslı veritabanı proxy'si",
+      "tokenix": "Prompt, dosya ve klasörlerin LLM token sayısını çevrimdışı tahmin eden küçük bir CLI",
+      "devblob": "macOS'ta geliştirici önbelleklerini bulan, izleyen ve silen tek dosyalık Rust aracı",
+      "widgets-pro": "macOS menü çubuğu için yerel CPU ve bellek izleyici",
+      "migrator": "Go için PostgreSQL migration aracı: gölge veritabanı testi, transaction ve otomatik geri alma",
+      "xelection": "Düğüm ve bölüm düzeyinde lider seçimi yapan Go Raft konsensüs kütüphanesi",
+      "zigzag-engine": "Modüler C++26 oyun motoru",
+      "x-protocol": "Mikroservisler arası iletişim için RPC benzeri çağrı protokolü"
+    }
+  }
+}

@@ -1,0 +1,229 @@
+---
+title: "Geliştirici Felsefesi: Hızdan Önce Zanaat"
+excerpt: "'Sadece çalışsın' zihniyetini neden reddettiğim ve zarif sistemler kurmanın uzun vadede nasıl karşılığını verdiği. Kod tek kullanımlık değildir."
+coverImage: "/blog/ship-fast-vs-ship-right-1.jpg"
+publishedAt: "2024-10-01"
+status: "published"
+featured: false
+tags:
+  - philosophy
+  - clean-code
+  - architecture
+  - craftsmanship
+  - software-engineering
+seoTitle: "Geliştirici Felsefesi: Hızdan Önce Zanaat"
+seoDescription: "'Sadece çalışsın' zihniyetini neden reddettiğimi ve zarif, verimli, geleceğe dönük sistemlerin uzun vadede nasıl kalıcı değer yarattığını anlatıyorum."
+enableToc: true
+enableComments: true
+---
+
+## Ben Standart Bir Geliştirici Değilim
+
+Benim için kodlama bir meslek değil, bir **zanaat**.
+
+Çoğu geliştiricinin benimsediği "sadece çalışsın" zihniyetini reddediyorum. Benim için kodun sadece çalışması yetmez; aynı zamanda **zarif, verimli ve geleceğe dönük** olmalı. Dijital dünyada performanslı ve ölçeklenebilir sistemler kuran, her ayrıntısı düşünülmüş bir mimarım.
+
+## Mükemmeliyetçi Takıntı
+
+Koda takıntılıyım ve bununla gurur duyuyorum.
+
+Sadece problemi çözmekle yetinmem. **En optimize, en performanslı ve en güvenli** çözüm bulunana kadar uyumam. Benim için bir milisaniyelik gecikme bile bir yenilgi. Bu takıntı aslında kullanıcıya duyduğum saygının bir yansıması.
+
+```go
+// Kötü: Sadece çalışsın diye yazılmış
+func GetUser(id int) User {
+    // Handler içinde doğrudan veritabanı sorgusu
+    // Önbellek yok, hata yönetimi yok
+    return db.Query("SELECT * FROM users WHERE id = ?", id)
+}
+
+// İyi: Detaylara takılmak
+func GetUser(ctx context.Context, id int) (*User, error) {
+    // Önce önbelleğe bak
+    if cached := cache.Get(ctx, userCacheKey(id)); cached != nil {
+        return cached, nil
+    }
+
+    // Timeout ve düzgün hata yönetimiyle sorgula
+    user, err := userRepo.FindByID(ctx, id)
+    if err != nil {
+        return nil, fmt.Errorf("failed to fetch user: %w", err)
+    }
+
+    // Sonraki istekler için önbelleğe al
+    cache.Set(ctx, userCacheKey(id), user, 5*time.Minute)
+
+    return user, nil
+}
+```
+
+Her satır önemli. Her fonksiyon imzası bir sözleşme. Her hata yolu düşünülmüş.
+
+## Depreme Dayanıklı Gökdelenler İnşa Etmek
+
+Tuğlaları üst üste yığmıyorum; yıllarca ayakta kalacak **depreme dayanıklı gökdelenlerin** temelini atıyorum.
+
+**Clean Architecture**, **SOLID prensipleri**: Bunlar benim için sadece moda terimler değil, hayat felsefem. Yazdığım her satırın altında sadece mantık değil, bir vizyon yatıyor.
+
+### Temel Önemlidir
+
+Çoğu geliştirici hemen özellik yazmaya koşar. Ben önce şunu sorarım:
+
+- Bu, 100.000 kullanıcıya nasıl ölçeklenecek?
+- Bu servis çöktüğünde ne olacak?
+- Yeni bir junior geliştirici 6 ayda bu kodu anlayabilecek mi?
+- Bu mimari 5 yıl sonra hâlâ mantıklı olacak mı?
+
+```
+┌─────────────────────────────────────┐
+│         Presentation Layer          │  ← Temiz, sade arayüzler
+├─────────────────────────────────────┤
+│         Application Layer           │  ← İş mantığı
+├─────────────────────────────────────┤
+│           Domain Layer              │  ← Temel varlıklar
+├─────────────────────────────────────┤
+│       Infrastructure Layer          │  ← Veritabanı, API'ler vb.
+└─────────────────────────────────────┘
+```
+
+Her katmanın bir amacı var. Her sınır korunuyor. Her bağımlılık içe doğru işaret ediyor.
+
+## Bilinçli Teknoloji Seçimleri
+
+TypeScript/Next.js gibi popüler yolları denedim, ama geleceği öngöremediğim için **bilinçli olarak bıraktım**.
+
+**Go** seçimim sadece bir dil tercihi değil; **performans, sadelik ve ölçeklenebilirlik** felsefesini temsil ettiği için. Trendlerin peşinden koşmak yerine, on yıl sonra da geçerli olacak teknolojilere yatırım yapıyorum.
+
+### Neden Go?
+
+1. **Performans**: Derlenen, statik tipli, tasarım gereği eşzamanlı (concurrent)
+2. **Sadelik**: Class yok, inheritance yok, sihir yok
+3. **Ölçeklenebilirlik**: İlk günden dağıtık sistemler için tasarlanmış
+4. **Uzun ömür**: Google destekli, kararlı API, geriye dönük uyumlu
+
+```go
+// Eşzamanlı, production'a hazır bir HTTP sunucusu için ihtiyacın olan tek şey bu
+func main() {
+    mux := http.NewServeMux()
+    mux.HandleFunc("/health", healthCheck)
+
+    server := &http.Server{
+        Addr:         ":8080",
+        Handler:      mux,
+        ReadTimeout:  10 * time.Second,
+        WriteTimeout: 10 * time.Second,
+        IdleTimeout:  120 * time.Second,
+    }
+
+    log.Fatal(server.ListenAndServe())
+}
+```
+
+Framework yok. Soyutlama yok. Sadece çalışan ve çalışmaya devam edecek kod.
+
+## Kullanıcı Odaklı Mükemmeliyetçilik
+
+Tüm bu "takıntı" tek bir amaca hizmet ediyor: **Kullanıcılara hızlı, güvenilir ve kesintisiz bir deneyim sunmak**.
+
+Mükemmeliyetçiliğim aslında müşteri memnuniyeti takıntım. Çünkü benim için kodlama bir sanat formu ve her sanat eseri gibi yarattığım sistemler de kullanıcıların hayatına değer katmalı.
+
+### Pratikte Bu Ne Anlama Geliyor
+
+- **Performans**: 200 ms altında API yanıt süreleri, "idare eder" değil
+- **Güvenilirlik**: Zarif degradasyonla (graceful degradation) %99.9 uptime, "genelde çalışıyor" değil
+- **Güvenlik**: Derinlemesine savunma, "henüz hacklenmedik" değil
+- **İzleme**: İlk günden gözlemlenebilirlik, "logları sonra ekleriz" değil
+
+Her milisaniye önemli. Her uç durum düşünülmüş. Her hata modu ele alınmış.
+
+## Beş Yıl Prensibi
+
+> "Kodu sadece bugünü değil, bir sistemin beş yıl sonra nasıl görüneceğini düşünerek yazıyorum. Yazdığım her satır, gelecekteki bir sorunu önlemek ya da bir fırsat yaratmak için atılmış bir adım."
+
+Bu benim yol gösterici prensibim. Kod yazarken şunu sorarım:
+
+1. **Bu ölçeklenecek mi?** 1000 kullanıcıya değil, 1 milyona
+2. **Bu sürdürülebilir mi?** Benim tarafımdan değil, gelecek yıl katılan biri tarafından
+3. **Bu test edilebilir mi?** Sadece unit testler değil, integration ve load testleri de
+4. **Bu gözlemlenebilir mi?** Production çöktüğünde sabah 3'te bunu debug edebilir miyim?
+5. **Bu güvenli mi?** Script kiddie'lere karşı değil, sofistike saldırılara karşı
+
+### Gerçek Örnek: Veritabanı Tasarımı
+
+```sql
+-- Kötü: Hızlı ve pasaklı
+CREATE TABLE users (
+    id INT PRIMARY KEY,
+    name VARCHAR(255),
+    email VARCHAR(255)
+);
+
+-- İyi: Beş yıl ilerisini düşünerek
+CREATE TABLE users (
+    id BIGSERIAL PRIMARY KEY,
+    uuid UUID NOT NULL UNIQUE DEFAULT gen_random_uuid(),
+    email VARCHAR(320) NOT NULL UNIQUE,
+    email_verified BOOLEAN NOT NULL DEFAULT FALSE,
+    name VARCHAR(255) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    deleted_at TIMESTAMPTZ,
+    CONSTRAINT email_format CHECK (email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}$')
+);
+
+CREATE INDEX idx_users_email ON users(email) WHERE deleted_at IS NULL;
+CREATE INDEX idx_users_created_at ON users(created_at DESC);
+
+-- updated_at için trigger
+CREATE TRIGGER update_users_updated_at
+    BEFORE UPDATE ON users
+    FOR EACH ROW
+    EXECUTE FUNCTION update_updated_at_column();
+```
+
+İkinci yaklaşım:
+
+- Milyarlarca satıra ölçeklenir (BIGSERIAL)
+- Dağıtık sistemleri destekler (UUID)
+- Soft delete'leri yönetir (deleted_at)
+- Veriyi veritabanı seviyesinde doğrular
+- Yaygın sorgular için optimize edilmiştir
+- Değişiklikleri otomatik olarak takip eder
+
+## Zanaatin Maliyeti
+
+Evet, bu şekilde inşa etmek başta daha fazla zaman alır. Ama getirisi katlanarak artar:
+
+- Production'da **daha az bug**
+- Temel sağlamlaştıktan sonra **daha hızlı özellik geliştirme**
+- Zamanla **daha düşük bakım maliyeti**
+- Yeni geliştiriciler için **daha kolay onboarding**
+- Sistemin rastgele çökmeyeceğini bilmenin verdiği **daha iyi uyku**
+
+Hızlı ve pasaklı çözümlerin milyon dolarlık teknik borç kabuslarına dönüştüğünü çok gördüm.
+
+## Taahhüdüm
+
+Benimle çalıştığında şunları alırsın:
+
+1. **İlk günden production'a hazır kod**
+2. **Ölçeklenebilen mimari**
+3. **Güven veren testler**
+4. **Mantıklı dokümantasyon**
+5. **Kullanıcılar fark etmeden sorunları yakalayan izleme**
+
+Mükemmel olmaya çalıştığım için değil. Ama bu, **inşa etmeyi bildiğim tek yol** olduğu için.
+
+---
+
+## Sonuç
+
+Kodlama bir zanaat. Sistemler sanat. Kullanıcılar mükemmelliği hak ediyor.
+
+Sadece kutucukları işaretlemek için yazılım geliştirmiyorum. **Uzun ömürlü, ölçeklenebilen ve keyif veren** sistemler kuruyorum.
+
+Bu standart geliştirici işi değil. Bu **zanaatkârlık**.
+
+---
+
+_Bu felsefe sana tanıdık geliyorsa, [birlikte çalışalım](/contact). Fazla titiz buluyorsan sorun değil. "Hızlı bir çözüm" sunacak pek çok geliştirici var. Sadece production'da bir şey bozulduğunda beni arama._

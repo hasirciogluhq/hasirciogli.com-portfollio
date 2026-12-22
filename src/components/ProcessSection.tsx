@@ -3,41 +3,15 @@
 import { useEffect, useRef, useState } from "react"
 import gsap from "gsap"
 import { motion, AnimatePresence } from "framer-motion"
+import { useTranslations } from "next-intl"
 import { HomeSection } from "@/components/home/HomeSection"
 import { Reveal } from "@/components/motion/Reveal"
 
-const steps = [
-  {
-    id: "01",
-    title: "Discover",
-    line: "Name the problem before the stack.",
-    detail: "Roadmap, architecture calls, and a timeline you can actually keep.",
-    marks: ["System design", "Stack", "Risk"],
-  },
-  {
-    id: "02",
-    title: "Build",
-    line: "Code that is already watched.",
-    detail: "Tests, docs, and monitoring land with the first feature, not after launch.",
-    marks: ["Go", "TypeScript", "Postgres"],
-  },
-  {
-    id: "03",
-    title: "Ship",
-    line: "Deploy without a ceremony.",
-    detail: "CI, zero-downtime releases, and a rollback that is one command.",
-    marks: ["Kubernetes", "Docker", "Terraform"],
-  },
-  {
-    id: "04",
-    title: "Scale",
-    line: "Growth that does not rewrite the core.",
-    detail: "Load, cache, and cost stay calm when traffic jumps.",
-    marks: ["Balancing", "Cache", "Cost"],
-  },
-]
+type Step = { title: string; line: string; detail: string; marks: string[] }
 
 export const ProcessSection = () => {
+  const t = useTranslations("home.process")
+  const steps = (t.raw("steps") as Step[]).map((step, index) => ({ ...step, id: `0${index + 1}` }))
   const [open, setOpen] = useState("01")
   const rootRef = useRef<HTMLDivElement>(null)
 
@@ -70,13 +44,13 @@ export const ProcessSection = () => {
           className="text-[11px] font-medium uppercase tracking-[0.28em] text-[var(--link-primary)]"
           style={{ fontFamily: "var(--font-newsreader), Georgia, serif" }}
         >
-          Four movements
+          {t("kicker")}
         </p>
         <h2
           className="mt-3 max-w-xl text-[2.15rem] font-light leading-[1.05] tracking-tight text-foreground sm:text-[2.6rem]"
           style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}
         >
-          Idea, then a system that stays up.
+          {t("title")}
         </h2>
         </Reveal>
 
@@ -150,7 +124,7 @@ export const ProcessSection = () => {
               </li>
             )
           })}
-          <div data-rule className="h-px origin-left bg-[var(--border-color)]" />
+          <li aria-hidden data-rule className="h-px origin-left bg-[var(--border-color)]" />
         </ol>
       </div>
     </HomeSection>
