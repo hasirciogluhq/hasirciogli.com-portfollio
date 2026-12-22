@@ -13,12 +13,12 @@ void main() {
 // Six brass wire sculptures, each inside a 0.62 sphere so the wide shot always fits the frame.
 const FRAG = `
 precision highp float;
-uniform float uTime;
 uniform vec2 uRes;
 uniform vec2 uSpin;
 uniform vec3 uShape; // from, to, morph
-uniform vec3 uTurn;  // yaw, pitch, roll
-uniform vec3 uLens;  // zoom, aim x, aim y
+uniform vec2 uOrbit; // camera longitude and latitude around the object
+uniform float uDistance; // camera to the object's center
+uniform float uZoom;
 
 const float FOCAL = 1.45;
 
@@ -33,13 +33,12 @@ float ring(vec3 p, float radius) {
 }
 
 float rings(vec3 p) {
-  // Sway around a composed pose: full turns collapse the rings edge-on.
   p.yz = rot(0.5) * p.yz;
-  p.xy = rot(0.63 + 0.22 * sin(uTime * 0.31)) * p.xy;
+  p.xy = rot(0.63) * p.xy;
   float outer = ring(p, 0.62);
-  p.yz = rot(1.63 + 0.3 * sin(uTime * 0.41)) * p.yz;
+  p.yz = rot(1.63) * p.yz;
   float middle = ring(p, 0.47);
-  p.xy = rot(2.2 + 0.3 * sin(uTime * 0.53)) * p.xy;
+  p.xy = rot(2.2) * p.xy;
   return min(outer, min(middle, ring(p, 0.32)));
 }
 
@@ -62,8 +61,8 @@ float frameBox(vec3 p, float b, float e) {
 
 float cubes(vec3 p) {
   float outer = frameBox(p, 0.345, 0.008);
-  p.xz = rot(uTime * 0.35) * p.xz;
-  p.xy = rot(uTime * 0.24) * p.xy;
+  p.xz = rot(0.6) * p.xz;
+  p.xy = rot(0.5) * p.xy;
   return min(outer, frameBox(p, 0.185, 0.007));
 }
 
@@ -102,9 +101,8 @@ float shape(vec3 p, float id) {
 float scene(vec3 p) {
   p.xz = rot(-uSpin.x) * p.xz;
   p.yz = rot(uSpin.y) * p.yz;
-  p.xy = rot(uTurn.z) * p.xy;
-  p.yz = rot(uTurn.y) * p.yz;
-  p.xz = rot(uTurn.x) * p.xz;
+  p.yz = rot(uOrbit.y) * p.yz;
+  p.xz = rot(uOrbit.x) * p.xz;
   if (uShape.z <= 0.0) return shape(p, uShape.x);
   // Halfway wires share no surface, so the metal swells molten and draws out into the next form.
   float melt = sin(uShape.z * 3.14159);
@@ -122,9 +120,9 @@ vec3 normalAt(vec3 p) {
 }
 
 void main() {
-  float size = min(uRes.x, uRes.y) * uLens.x;
-  vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / size + uLens.yz;
-  vec3 ro = vec3(0.0, 0.0, 2.05);
+  float size = min(uRes.x, uRes.y) * uZoom;
+  vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / size;
+  vec3 ro = vec3(0.0, 0.0, uDistance);
   vec3 rd = normalize(vec3(uv, -FOCAL));
 
   // Track the closest approach in pixels so ring edges are antialiased.
@@ -138,14 +136,14 @@ void main() {
       nearest = px;
       at = dist;
     }
-    if (px < 0.05 || dist > 3.0) break;
+    if (px < 0.05 || dist > 3.4) break;
     dist += d;
   }
   float alpha = 1.0 - smoothstep(0.05, 1.0, nearest);
-  // Close-ups run past the frame; let them fall into the dark instead of being cropped.
+  // Up close, or molten, the metal runs past the frame; let it fall into the dark, not be cropped.
   vec2 rim = abs(gl_FragCoord.xy / uRes - 0.5);
   float melt = sin(uShape.z * 3.14159);
-  alpha *= 1.0 - smoothstep(0.3, 0.5, max(rim.x, rim.y)) * max(melt, smoothstep(1.1, 1.5, uLens.x));
+  alpha *= 1.0 - smoothstep(0.3, 0.5, max(rim.x, rim.y)) * max(melt, 1.0 - smoothstep(1.75, 2.0, uDistance));
   // A morph half-fades like a dissolve while the camera travels.
   alpha *= 1.0 - 0.45 * melt;
   if (alpha <= 0.0) {
@@ -154,7 +152,12 @@ void main() {
   }
 
   vec3 n = normalAt(ro + rd * at);
+  // The light stays with the object, so highlights slide as the camera passes, not as the object turns.
   vec3 light = normalize(vec3(-0.4, 0.65, 0.55));
+  light.xz = rot(-uOrbit.x) * light.xz;
+  light.yz = rot(-uOrbit.y) * light.yz;
+  light.yz = rot(-uSpin.y) * light.yz;
+  light.xz = rot(uSpin.x) * light.xz;
   float diff = 0.35 + 0.65 * max(dot(n, light), 0.0);
   float spec = pow(max(dot(n, normalize(light - rd)), 0.0), 42.0);
   vec3 rgb = vec3(0.77, 0.64, 0.42) * diff + vec3(1.0, 0.94, 0.82) * spec * 0.45;
@@ -162,102 +165,88 @@ void main() {
 }
 `
 
-type Shot = { yaw: number; pitch: number; roll: number; zoom: number; x: number; y: number }
-
-const shot = (yaw: number, pitch: number, roll: number, zoom: number, x = 0, y = 0): Shot => ({
-  yaw,
-  pitch,
-  roll,
-  zoom,
-  x,
-  y,
-})
-
-// Also the still pose when nothing animates.
-const OPENING = shot(0, 0, 0, 0.94)
-
-const SHAPES = 6
-const CUTS_PER_SHAPE = [3, 5] as const
-const HOLD_SECONDS = 5
+const TURN = Math.PI * 2
+const CUTS_PER_SHAPE = [5, 7] as const
+const SHOT_SECONDS = 2.5
+const ORBIT_SPEED = TURN * 0.12 // radians per second
 const MORPH_SECONDS = 2.4
+const SHAPES = 6 // as in the shader's shape()
+const ZOOM = 1.08 // fills the frame with the largest shape at the still pose's distance
+// Camera distance from the object's center; the shapes reach 0.62 out from it.
+const DISTANCE = 2.05
 
-// Ten camera setups, dealt in random order. Only the whole-object ones can receive a morph.
-const WIDE = [
-  shot(0.35, 0.35, 0, 0.9),
-  shot(-0.6, 0.5, 0.2, 0.88),
-  shot(0.8, -0.55, 0.1, 0.9),
-  shot(0.2, 0.95, -0.35, 0.86),
+type Shot = { distance: number; pitch: number; speed: number }
+
+// Every shape opens on the wide shot; the close ones follow in shuffled order.
+const WIDE: Shot = { distance: DISTANCE, pitch: 0.15, speed: 1 }
+const CLOSE: Shot[] = [
+  { distance: 1.3, pitch: 0.1, speed: 1 },
+  { distance: 1.05, pitch: -0.15, speed: 0.6 },
+  { distance: 1.5, pitch: 0.6, speed: 1.4 },
+  { distance: 1.15, pitch: 0.4, speed: 0.8 },
+  { distance: 1.4, pitch: -0.5, speed: 1.2 },
+  { distance: 1.0, pitch: 0.2, speed: 0.5 },
+  { distance: 1.6, pitch: -0.1, speed: 2 },
+  { distance: 1.2, pitch: -0.7, speed: 0.9 },
 ]
-const CLOSE = [
-  shot(0.5, 0.3, 0.2, 2.2, 0.18, 0.12),
-  shot(0.9, -0.5, 0, 2.1, -0.2, 0.1),
-  shot(-0.4, 0.8, 0.5, 1.9, 0.14, -0.14),
-  shot(1.1, 0.6, 0.1, 2.4, -0.08, -0.14),
-  shot(-0.9, -0.3, -0.4, 1.5, 0.08, 0.06),
-  shot(0.1, 1.1, 0.8, 1.6, -0.06, 0.08),
-]
 
-type View = Shot & { from: number; to: number; morph: number }
+const random = gsap.utils.random
 
-/** An endless edit: hard cuts between held shots, then one unbroken camera move while the shape melts. */
-function createFilm(view: View) {
-  let step: gsap.core.Tween | undefined
-  let paused = true
+const createView = () => ({ yaw: 0, pitch: 0, distance: DISTANCE, from: 0, to: 1, morph: 0 })
+
+/**
+ * An endless edit around an object that never moves. The camera circles it sideways like a moon, always
+ * facing its center. Each shape opens on a wide shot, then hard cuts jump between close ones. Distance
+ * only ever changes on a cut. The shape melts into the next inside one unbroken shot.
+ */
+function createFilm(view: ReturnType<typeof createView>) {
+  let step: gsap.core.Timeline | undefined
   let cuts = 0
+  let velocity = ORBIT_SPEED
   let deck: Shot[] = []
-  let current: Shot = OPENING
 
-  const play = (vars: gsap.TweenVars) => {
-    step = gsap.to(view, { ...vars, paused })
+  // Constant speed, so a cut always lands in the middle of a movement.
+  const orbit = (duration: number, done: () => void) => {
+    step = gsap
+      .timeline({ onComplete: done })
+      .to(view, { yaw: `+=${velocity * duration}`, duration, ease: "none" })
+    return step
   }
 
-  // The camera never stands still during a hold; it drifts slowly.
-  const hold = () => {
-    const duration = HOLD_SECONDS
-    play({
-      yaw: view.yaw + gsap.utils.random([-1, 1]) * 0.055 * duration,
-      pitch: view.pitch + gsap.utils.random(-0.02, 0.02) * duration,
-      zoom: view.zoom * (1 + 0.012 * duration),
-      duration,
-      ease: "none",
-      onComplete: () => (cuts > 0 ? cut() : morph()),
-    })
+  const cutTo = (shot: Shot) => {
+    velocity = random([-1, 1]) * ORBIT_SPEED * shot.speed
+    // Jump at least a quarter turn, so every cut reads as a new angle.
+    view.yaw += random(TURN / 4, (TURN * 3) / 4)
+    view.pitch = shot.pitch
+    view.distance = shot.distance
+    orbit(SHOT_SECONDS, () => (cuts > 0 ? cutIn() : morph()))
   }
 
-  const cut = () => {
+  const cutIn = () => {
     cuts--
-    if (!deck.length) deck = gsap.utils.shuffle([...WIDE, ...CLOSE])
-    // Reshuffling can deal the setup already on screen; send it to the back.
-    if (deck[0] === current) deck.push(deck.shift()!)
-    current = deck.shift()!
-    Object.assign(view, current)
-    hold()
+    if (!deck.length) deck = gsap.utils.shuffle([...CLOSE])
+    cutTo(deck.pop()!)
+  }
+
+  const open = () => {
+    cuts = random(CUTS_PER_SHAPE[0], CUTS_PER_SHAPE[1], 1)
+    cutTo(WIDE)
   }
 
   const morph = () => {
-    current = gsap.utils.random(WIDE.filter((setup) => setup !== current))
-    play({
-      ...current,
-      morph: 1,
-      duration: MORPH_SECONDS,
-      ease: "power2.inOut",
-      onComplete: () => {
-        view.from = view.to
-        view.to = (view.to + 1) % SHAPES
-        view.morph = 0
-        cuts = gsap.utils.random(CUTS_PER_SHAPE[0], CUTS_PER_SHAPE[1], 1)
-        hold()
-      },
-    })
+    orbit(MORPH_SECONDS, () => {
+      view.from = view.to
+      view.to = (view.to + 1) % SHAPES
+      view.morph = 0
+      open()
+    }).to(view, { morph: 1, duration: MORPH_SECONDS, ease: "power2.inOut" }, 0)
   }
 
-  cuts = CUTS_PER_SHAPE[0]
-  hold()
-
   return {
+    // Nothing moves until the first play.
     pause: (value: boolean) => {
-      paused = value
-      step?.paused(value)
+      if (step) step.paused(value)
+      else if (!value) open()
     },
     kill: () => step?.kill(),
   }
@@ -296,14 +285,14 @@ export function OrbitLogos() {
     gl.enableVertexAttribArray(aPos)
     gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0)
 
-    const uTime = gl.getUniformLocation(program, "uTime")
     const uRes = gl.getUniformLocation(program, "uRes")
     const uSpin = gl.getUniformLocation(program, "uSpin")
     const uShape = gl.getUniformLocation(program, "uShape")
-    const uTurn = gl.getUniformLocation(program, "uTurn")
-    const uLens = gl.getUniformLocation(program, "uLens")
+    const uOrbit = gl.getUniformLocation(program, "uOrbit")
+    const uDistance = gl.getUniformLocation(program, "uDistance")
+    gl.uniform1f(gl.getUniformLocation(program, "uZoom"), ZOOM)
     const spin = { x: 0, y: 0 }
-    const view: View = { ...OPENING, from: 0, to: 1, morph: 0 }
+    const view = createView()
     const film = createFilm(view)
     let visible = false
     let held = false
@@ -312,16 +301,14 @@ export function OrbitLogos() {
     const hardware = document.createElement("canvas").getContext("webgl", { failIfMajorPerformanceCaveat: true })
     const reduced = !hardware || window.matchMedia("(prefers-reduced-motion: reduce)").matches
     hardware?.getExtension("WEBGL_lose_context")?.loseContext()
-    const start = performance.now()
     let frame = 0
 
     const draw = () => {
-      gl.uniform1f(uTime, reduced ? 0 : (performance.now() - start) / 1000)
       gl.uniform2f(uRes, canvas.width, canvas.height)
       gl.uniform2f(uSpin, spin.x, spin.y)
       gl.uniform3f(uShape, view.from, view.to, view.morph)
-      gl.uniform3f(uTurn, view.yaw, view.pitch, view.roll)
-      gl.uniform3f(uLens, view.zoom, view.x, view.y)
+      gl.uniform2f(uOrbit, view.yaw, view.pitch)
+      gl.uniform1f(uDistance, view.distance)
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
     }
     const loop = () => {
