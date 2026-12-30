@@ -1,0 +1,79 @@
+---
+title: "Year Six: The Goal Was 100,000 Lira. I Made Zero."
+excerpt: "Last year I set a goal for HSRCPay and published it here. I missed it. On the way into 2027, here is what I got wrong and why I am still at it."
+coverImage: "/blog/h-tahsilat-2022.webp"
+publishedAt: "2026-12-30"
+tags:
+  - hsrcpay
+  - journey
+  - persistence
+  - payment-systems
+  - software-engineering
+featured: false
+status: published
+seoTitle: "Year Six: HSRCPay on the Way into 2027"
+seoDescription: "Mustafa Hasırcıoğlu on year six of HSRCPay: a missed 100,000 lira goal, the opinions that changed, his own programming language and the plan for 2027."
+---
+
+Last November I [wrote a post](/blog/five-years-later-still-building-the-same-thing) about building the same thing for five years. I ended it with a goal: the new HSRCPay would earn its first 100,000 lira.
+
+A year has passed. It has earned zero.
+
+It just hit me that 2027 is days away, so I sat down and read that post again. Parts of it made me laugh at myself. This is my reply to the person who wrote it.
+
+## What I got wrong
+
+**I said adding a bank would take no code.** Every bank was going to be a configuration file. Nice idea, but banks don't behave well enough to fit in one. Today each provider has its own code, all of it in Rust. That version went live two days ago, on 28 December.
+
+**I praised Kubernetes.** I had spent three months on the difference between a PVC and a PV, and I wanted people to know. Today there is no Kubernetes cluster of mine under HSRCPay. What I learned wasn't wasted. I also learned that I don't have to use everything I learn.
+
+**I was writing the dashboard in Next.js.** I fought with it for a long time, gave up in October and moved to TanStack. This site still runs on Next.js, so we parted as friends.
+
+**I thought I could do all of it alone.** Until August I did. I wrote the bank adapters by hand, one after another. Then I started working with Claude and saw where one person's reach ends. I decide what gets built and split up the work, sometimes with five subagents running at once. I read what comes back. "One person built this" is still true, but now this paragraph has to go with it.
+
+## I opened the old code
+
+I did one more thing at the end of this year. I found my PHP panel from 2022 and ran it again on my own computer, with fake data. That is the picture at the top. Nobody drew it. It is the old code, running.
+
+Open its menu and it says "Tahsilatlar", which is Turkish for collections. On the home screen ING and Şekerbank show the same amount because I gave both the same bank number. Copy, paste, forget one.
+
+And this is from early 2025, my last attempt in PHP:
+
+![The payments page of my 2025 PHP panel, with made-up data](/blog/php-panel-2025.webp)
+
+I don't have the files of the very first version. I wasn't using Git in 2020. I zipped the code and uploaded it to cPanel. I gave that code to a business, and they took 40 to 60 payments a day with it. The money was theirs. The code was mine.
+
+The new version of the same job has 2,832 commits. Someone signing in to the dashboard, a server using an SDK, a payment form in a browser and a partner all arrive at one address. The program at the door looks at the key and knows who it is. It started as a pile of `if` checks.
+
+## I keep building tools
+
+When I should be finishing a job, I tend to build a tool for the job instead. This year it got out of hand.
+
+I wrote an [SDK generator](https://github.com/hsrcpay/sdk-generator) so I wouldn't have to keep SDKs in six languages up to date by hand. I built [izci](https://github.com/hsrcpay/izci) to collect logs. And I wrote izci in my own programming language.
+
+Yes, I have my own language. It is called [xlang](https://github.com/hasirciogluhq/xlang). Its compiler compiles itself, and it has packages and documentation. It also comes with an MCP server, so an AI that was never trained on the language can read the rules there and write code in it.
+
+Nobody asked me for a programming language. But the logs of my payment platform are now collected by a program written in it, and I enjoy being able to type that sentence.
+
+## So why zero
+
+Because I didn't try to sell it. I built, broke and rebuilt. Checkout came, then invoices, then subscriptions. Identity verification came last. I was the first to try it in production, with my own ID and a selfie.
+
+What I have is more than an MVP. It is a working system. What it lacks is customers, and writing more code doesn't bring them. That is harder to publish than last year's goal was.
+
+Last year I wrote "I failed 20 times, on the 22nd try I will succeed." I've stopped counting which try this is.
+
+## 2027
+
+No revenue goal this time. Just what I am going to do:
+
+- HSRCPay's emails will go out through our own service.
+- I'll build a media management system that plans and publishes our posts. If one of them shows up in front of you some day, that system will be behind it.
+- I'll open identity verification and the partner program to others. For now both are only ours.
+- And that first lira. Not the hundred-thousandth, the first.
+
+The long version, with the dates and every screen of the old panels, is on [HSRCPay's journey page](https://hsrcpay.com/en/journey).
+
+Next year I'll open this post and read it too.
+
+Mustafa

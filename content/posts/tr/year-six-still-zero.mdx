@@ -1,0 +1,79 @@
+---
+title: "Altıncı Yıl: Hedefim 100 Bin Liraydı, Kazandığım Sıfır"
+excerpt: "Geçen yıl HSRCPay için kendime bir hedef koydum ve buraya yazdım. Tutmadı. 2027'ye girerken neyi yanlış bildiğimi ve neden devam ettiğimi anlatıyorum."
+coverImage: "/blog/h-tahsilat-2022.webp"
+publishedAt: "2026-12-30"
+tags:
+  - hsrcpay
+  - journey
+  - persistence
+  - payment-systems
+  - software-engineering
+featured: false
+status: published
+seoTitle: "Altıncı Yıl: HSRCPay 2027'ye Girerken"
+seoDescription: "Mustafa Hasırcıoğlu, HSRCPay'in altıncı yılında tutmayan 100 bin lira hedefini, değişen fikirlerini, kendi programlama dilini ve 2027 planlarını anlatıyor."
+---
+
+Geçen yıl kasımda [bir yazı yazdım](/blog/five-years-later-still-building-the-same-thing). Beş yıldır aynı şeyi inşa ettiğimi anlattım, sonuna da bir hedef koydum: yeni HSRCPay ilk 100 bin lirasını kazanacak.
+
+Bir yıl geçti. Kazandığı para sıfır lira.
+
+Az önce 2027'ye girmek üzere olduğumuzu fark ettim, oturup o yazıyı yeniden okudum. Bazı yerlerinde kendime güldüm. Bu yazı, geçen yılki halime verdiğim cevap.
+
+## Neyi yanlış biliyordum
+
+**"Yeni banka eklemek için kod yazmak gerekmez" demiştim.** Her banka bir yapılandırma dosyası olacaktı. Güzel fikirdi, ama bankalar bir dosyaya sığacak kadar düzgün davranmıyor. Bugün her sağlayıcının kendi kodu var ve hepsi Rust. Son hali iki gün önce, 28 Aralık'ta yayına çıktı.
+
+**Kubernetes'i övmüştüm.** Üç ayımı PVC ile PV'nin farkına vermiştim, haklı olarak hava atıyordum. Bugün HSRCPay'in altında yönettiğim bir Kubernetes yok. Öğrendiklerim boşa gitmedi, ama her öğrendiğimi kullanmak zorunda olmadığımı da öğrendim.
+
+**Dashboard'u Next.js ile yazıyordum.** Uzun süre uğraştım, ekimde bıraktım, TanStack'e geçtim. Bu siteyi hâlâ Next.js çalıştırıyor, kavga etmedik.
+
+**Her şeyi tek başıma yaparım sanıyordum.** Ağustosa kadar öyle de yaptım. Banka adaptörlerini tek tek, elle yazdım. Sonra Claude ile çalışmaya başladım ve tek bir insanın yetişebileceği yerin sınırını gördüm. Neyin yapılacağına ben karar veriyorum, işi bölüyorum, bazen beş subagent'ı aynı anda çalıştırıyorum. Çıkanı da ben okuyorum. "Tek kişi yaptı" cümlesi hâlâ doğru, ama artık yanına bunu da yazmam gerekiyor.
+
+## Eski kodu açtım
+
+Bu yıl sonunda bir şey daha yaptım. 2022'den kalan PHP panelimi buldum ve kendi bilgisayarımda, sahte veriyle yeniden çalıştırdım. Kapaktaki resim o. Çizim değil, kodun kendisi.
+
+Menüsünü açınca "Tahsilatlar" yazıyor. Ana ekranda ING ile Şekerbank aynı tutarı gösteriyor, çünkü ikisine de aynı banka numarasını vermişim. Kopyala, yapıştır, birini unut.
+
+Bu da 2025'in başından, PHP ile son denemem:
+
+![2025'teki PHP panelimin ödemeler sayfası, deneme verisiyle](/blog/php-panel-2025.webp)
+
+İlk sürümün dosyaları elimde yok. 2020'de Git kullanmıyordum. Kodu zip'leyip cPanel'e yüklüyordum. O kodu bir işletmeye verdim, günde 40 ile 60 arası ödeme aldılar. Para onlarındı, kod benimdi.
+
+Şimdi aynı işin yeni halinde 2.832 commit var. Dashboard'dan giren kullanıcı, SDK ile gelen sunucu, tarayıcıdaki ödeme formu ve partner tek bir adrese geliyor. Kapıdaki program kimin geldiğini anahtarına bakıp anlıyor. Bir `if` yığınından buraya geldik.
+
+## Alet yapma hastalığı
+
+Bir işi bitirmem gerekirken o işin aletini yapmak gibi bir huyum var. Bu yıl iyice ilerledi.
+
+Altı dilde SDK'yı elle güncel tutmamak için bir [SDK generator](https://github.com/hsrcpay/sdk-generator) yazdım. Log toplamak için [izci](https://github.com/hsrcpay/izci)'yi yaptım. izci'yi de kendi programlama dilimle yazdım.
+
+Evet, kendi dilim var. Adı [xlang](https://github.com/hasirciogluhq/xlang). Derleyicisi kendini derliyor, paketleri ve dokümanları var. İçinde bir MCP sunucusu da duruyor. Bir yapay zeka bu dille hiç eğitilmemiş olsa da kurallarını oradan okuyup kod yazabiliyor.
+
+Kimse benden programlama dili istemedi. Ama bugün ödeme altyapımın kayıtlarını kendi dilimle yazdığım bir program topluyor ve bu cümleyi yazmak hoşuma gidiyor.
+
+## Peki neden sıfır
+
+Çünkü satmaya çalışmadım. Yaptım, bozdum, yeniden yaptım. Checkout geldi, faturalar geldi, abonelikler geldi. Son olarak kimlik doğrulama geldi. Onu canlıda ilk deneyen ben oldum, kendi kimliğimi ve selfie'mi gönderdim.
+
+Elimde bir MVP'den fazlası var. Çalışan bir sistem var. Eksik olan şey müşteri, o da kod yazarak gelmiyor. Bunu yazmak, geçen yılki hedefi yazmaktan daha zor.
+
+Geçen yıl "20 kere başarısız oldum, 22. denemede başaracağım" diye yazmıştım. Kaçıncıda olduğumu artık saymıyorum.
+
+## 2027
+
+Bu sefer lira hedefi koymuyorum. Yapacaklarımı yazıyorum:
+
+- HSRCPay'in e-postaları kendi servisimizden çıkacak.
+- Paylaşımlarımızı planlayıp yayınlayan bir medya yönetim sistemi yapacağım. Bir gün önünüze bir paylaşımımız düşerse, arkasında o sistem olacak.
+- Kimlik doğrulamayı ve partner programını başkalarına açacağım. İkisi de şu an yalnızca bizde.
+- Ve o ilk lira. Yüz bininci değil, birincisi.
+
+Hikâyenin uzun halini, tarihleri ve eski panellerin bütün ekranlarını [HSRCPay'in yolculuk sayfasına](https://hsrcpay.com/tr/yolculuk) koydum.
+
+Seneye bu yazıyı da açıp okuyacağım.
+
+Mustafa
